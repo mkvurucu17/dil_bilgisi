@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TYT Dil Bilgisi" />
+  <title>TYT Türkçe Dil Bilgisi Ustası Pro</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231e293b'/><text y='.9em' x='12' font-size='75'>📚</text></svg>" />
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1f2937;
+      --border: #2a3649;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --purple: #8b5cf6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(9, 13, 22, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .header-top {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand span {
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    .stats-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .stat-ok { color: var(--green); }
+    .stat-err { color: var(--red); }
+
+    .container {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      flex: 1;
+    }
+
+    /* Navigation Tabs */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .badge {
+      background: rgba(255,255,255,0.18);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+    }
+
+    /* Topic Filter Scroller */
+    .topic-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .topic-bar::-webkit-scrollbar { display: none; }
+
+    .topic-chip {
+      white-space: nowrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .topic-chip.active {
+      background: var(--surface-2);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Controls Bar */
+    .controls-panel {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .control-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+
+    .seg-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: rgba(59, 130, 246, 0.18);
+      border-color: var(--accent);
+      color: #93c5fd;
+    }
+
+    /* Quiz Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .q-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+    }
+
+    .tag-short { color: #34d399; border-color: rgba(52,211,153,0.3); }
+    .tag-long { color: #c084fc; border-color: rgba(192,132,252,0.3); }
+    .tag-drill { color: #fbbf24; border-color: rgba(251,191,36,0.35); }
+
+    .q-progress {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .q-text {
+      font-size: 1.05rem;
+      line-height: 1.65;
+      margin-bottom: 18px;
+      color: #f9fafb;
+      white-space: pre-line;
+    }
+
+    .highlight-word {
+      background: rgba(59, 130, 246, 0.22);
+      color: #93c5fd;
+      padding: 1px 6px;
+      border-radius: 6px;
+      border-bottom: 2px solid var(--accent);
+      font-weight: 700;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 13px 15px;
+      border-radius: 12px;
+      font-size: 0.94rem;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    .option-btn:disabled { cursor: default; }
+
+    .opt-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+
+    .option-btn.correct {
+      background: var(--green-bg);
+      border-color: var(--green);
+    }
+    .option-btn.correct .opt-letter {
+      background: var(--green);
+      color: #052e16;
+    }
+
+    .option-btn.wrong {
+      background: var(--red-bg);
+      border-color: var(--red);
+    }
+    .option-btn.wrong .opt-letter {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .explanation-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(59, 130, 246, 0.1);
+      border-left: 4px solid var(--accent);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      display: none;
+    }
+
+    .explanation-box.show { display: block; animation: fadeIn 0.2s ease; }
+    .explanation-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #93c5fd;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-footer {
+      margin-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn:hover { filter: brightness(1.1); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Flashcards */
+    .flashcard-wrapper {
+      perspective: 1000px;
+      margin-bottom: 16px;
+    }
+
+    .flashcard {
+      background: linear-gradient(145deg, #131c2e, #0f172a);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      min-height: 250px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      position: relative;
+    }
+
+    .flashcard:hover { border-color: var(--accent); }
+
+    .fc-side-badge {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .fc-content {
+      font-size: 1.15rem;
+      font-weight: 600;
+      text-align: center;
+      margin: auto 0;
+      padding: 16px 0;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    .fc-answer {
+      font-size: 0.98rem;
+      font-weight: 400;
+      color: #e2e8f0;
+      text-align: left;
+      background: rgba(255,255,255,0.03);
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .fc-hint {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .fc-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn-warn {
+      background: var(--amber-bg);
+      border-color: var(--amber);
+      color: #fcd34d;
+    }
+
+    .btn-success {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: #6ee7b7;
+    }
+
+    /* Mistake List */
+    .mistake-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .mistake-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <div class="brand-icon">Tr</div>
+      <div>
+        <h1>TYT Dil Bilgisi Pro</h1>
+        <span>215 Soru • 60 Kart • Kavratıcı Pratik</span>
+      </div>
+    </div>
+    <div class="stats-pill">
+      <span class="stat-ok" id="statCorrect">✓ 0</span>
+      <span style="color:var(--border)">|</span>
+      <span class="stat-err" id="statWrong">✕ 0</span>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Mode Navigation -->
+  <div class="mode-tabs">
+    <button class="mode-btn active" data-mode="quiz" onclick="switchMode('quiz')">
+      <span>📝 Quiz</span>
+      <span class="badge" id="quizTotalBadge">0</span>
+    </button>
+    <button class="mode-btn" data-mode="flashcards" onclick="switchMode('flashcards')">
+      <span>🗂️ Kartlar</span>
+      <span class="badge" id="fcTotalBadge">0</span>
+    </button>
+    <button class="mode-btn" data-mode="mistakes" onclick="switchMode('mistakes')">
+      <span>📌 Hatalarım</span>
+      <span class="badge" id="mistakeBadge">0</span>
+    </button>
+  </div>
+
+  <!-- Topic Filters -->
+  <div class="topic-bar" id="topicBar"></div>
+
+  <!-- QUIZ VIEW -->
+  <div id="quizView">
+    <div class="controls-panel">
+      <div class="control-group">
+        <span class="control-label">Tarz:</span>
+        <button class="seg-btn active" data-len="all" onclick="setLengthFilter('all')">Tümü</button>
+        <button class="seg-btn" data-len="drill" onclick="setLengthFilter('drill')">🎯 Bu Nedir? (Kavratıcı)</button>
+        <button class="seg-btn" data-len="short" onclick="setLengthFilter('short')">⚡ Kısa</button>
+        <button class="seg-btn" data-len="long" onclick="setLengthFilter('long')">📄 Uzun</button>
+      </div>
+      <div class="control-group">
+        <span class="control-label">Adet:</span>
+        <button class="seg-btn" data-count="15" onclick="setQuestionLimit(15)">15</button>
+        <button class="seg-btn active" data-count="30" onclick="setQuestionLimit(30)">30</button>
+        <button class="seg-btn" data-count="75" onclick="setQuestionLimit(75)">75</button>
+        <button class="seg-btn" data-count="999" onclick="setQuestionLimit(999)">Tümü</button>
+      </div>
+    </div>
+
+    <div class="card" id="quizCard">
+      <div class="q-meta">
+        <div class="q-tags" id="qTags"></div>
+        <div class="q-progress" id="qProgress">Soru 1 / 30</div>
+      </div>
+      <div class="q-text" id="qText"></div>
+      <div class="options-list" id="optionsList"></div>
+      <div class="explanation-box" id="explanationBox">
+        <div class="explanation-title">💡 Kural & Çözüm Açıklaması</div>
+        <div id="explanationText"></div>
+      </div>
+      <div class="nav-footer">
+        <button class="btn" id="prevQBtn" onclick="prevQuestion()">← Önceki</button>
+        <button class="btn" onclick="shuffleAndRestartQuiz()">🔀 Karıştır</button>
+        <button class="btn btn-primary" id="nextQBtn" onclick="nextQuestion()">Sonraki →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLASHCARDS VIEW -->
+  <div id="flashcardsView" style="display:none;">
+    <div class="flashcard-wrapper">
+      <div class="flashcard" onclick="flipCard()">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="fc-side-badge" id="fcSideLabel">SORU / KAVRAM</span>
+          <span class="q-progress" id="fcProgress">1 / 60</span>
+        </div>
+        <div class="fc-content" id="fcBody"></div>
+        <div class="fc-hint" id="fcHint">Cevabı görmek için karta dokun ↻</div>
+      </div>
+    </div>
+
+    <div class="fc-actions">
+      <button class="btn btn-warn" onclick="markCardForReview()">🔁 Tekrar Listesine At</button>
+      <button class="btn btn-success" onclick="nextCard()">✅ Biliyorum, Geç</button>
+    </div>
+
+    <div class="nav-footer">
+      <button class="btn" onclick="prevCard()">← Önceki Kart</button>
+      <button class="btn" onclick="shuffleCards()">🔀 Desteyi Karıştır</button>
+      <button class="btn btn-primary" onclick="nextCard()">Sonraki Kart →</button>
+    </div>
+  </div>
+
+  <!-- MISTAKES VIEW -->
+  <div id="mistakesView" style="display:none;">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+        <div>
+          <h3 style="font-size:1rem;">Kayıtlı Yanlışlarım & Tekrar Kartlarım</h3>
+          <span style="font-size:0.78rem; color:var(--muted);">Yanlış yaptığın sorular otomatik buraya eklenir.</span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary" id="practiceMistakesBtn" onclick="startMistakeQuiz()">🎯 Hatalarımı Quiz Yap</button>
+          <button class="btn" onclick="clearMistakes()">🗑️ Temizle</button>
+        </div>
+      </div>
+      <div id="mistakesList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TOPICS = [
+  "Tümü",
+  "Yazım Kuralları",
+  "Zarf - Bağlaç - Edat",
+  "Sözcük Türleri",
+  "Ses Bilgisi",
+  "Sözcükte Yapı",
+  "Fiilimsiler & Çatı",
+  "Cümlenin Ögeleri & Türleri",
+  "Noktalama İşaretleri",
+  "Anlatım Bozuklukları"
+];
+
+// 215 Adet Güncel TDK & ÖSYM Uyumlu Soru (Kavratıcı "Bu Nedir?", Kısa ve Uzun Paragraf)
+const QUESTIONS = [
+  // =========================================================================
+  // BÖLÜM 1: KAVRATICI "BU NEDİR?" SORULARI (ZARF MI, EDAT MI, BAĞLAÇ MI, TÜRÜ NE?)
+  // =========================================================================
+  { id: 1, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Bu sırrı 【yalnız】 sana güvenip anlatıyorum."", opts: ["Edat (İlgeç)", "Bağlaç", "Durum Zarfı", "Niteleme Sıfatı"], ans: 0, exp: "Yerine 'sadece' kelimesi getirilebildiği için ('sadece sana güvenip') EDATTIR." },
+  { id: 2, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Seninle sinemaya gelirim 【yalnız】 bileti ben alırım."", opts: ["Edat (İlgeç)", "Bağlaç", "Zarf", "Sıfat"], ans: 1, exp: "Yerine 'ama, fakat' getirilebildiği ve iki cümleyi bağladığı için BAĞLAÇTIR." },
+  { id: 3, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Dedem bu koca konakta yıllardır 【yalnız】 yaşıyor."", opts: ["Edat", "Bağlaç", "Durum Zarfı", "Niteleme Sıfatı"], ans: 2, exp: "Fiile ('yaşıyor') sorulan 'Nasıl yaşıyor?' sorusuna cevap verdiği için DURUM ZARFIDIR." },
+  { id: 4, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"【Yalnız】 taş duvar olmaz."", opts: ["Edat", "Bağlaç", "Zarf", "Niteleme Sıfatı"], ans: 3, exp: "İsmin ('taş') önüne gelip onu nitelediği için NİTELEME SIFATIDIR." },
+  { id: 5, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Sabaha 【doğru】 gökyüzü yavaş yavaş aydınlandı."", opts: ["Edat (İlgeç)", "Zaman Zarfı", "Niteleme Sıfatı", "Bağlaç"], ans: 0, exp: "'-e doğru' kalıbıyla zaman yönelmesi bildirdiği için EDATTIR." },
+  { id: 6, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Çocuk, tüm soruları 【doğru】 yanıtladı."", opts: ["Edat", "Durum Zarfı", "Sıfat", "İsim"], ans: 1, exp: "'Yanıtladı' fiilinin nasıl yapıldığını belirttiği için DURUM ZARFIDIR." },
+  { id: 7, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"【Doğru】 söze ne denir!"", opts: ["Niteleme Sıfatı", "Durum Zarfı", "Edat", "Zamir"], ans: 0, exp: "'Söz' isminin önüne gelip onu nitelediği için NİTELEME SIFATIDIR." },
+  { id: 8, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Annem 【ile】 babam yarın sabah yola çıkıyor."", opts: ["Edat", "Bağlaç", "Zarf", "Zamir"], ans: 1, exp: "Yerine 've' bağlacı getirilebildiği ve iki ismi bağladığı için BAĞLAÇTIR." },
+  { id: 9, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Kapıyı elindeki yedek anahtar【la】 açtı."", opts: ["Edat", "Bağlaç", "Zarf", "Sıfat"], ans: 0, exp: "Yerine 've' getirilemez; araç (vasıta) anlamı kattığı için bitişik yazılmış EDATTIR." },
+  { id: 10, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Dışarısı çok soğuk, hemen 【içeri】 gir."", opts: ["Yer-Yön Zarfı", "İsim", "Edat", "Sıfat"], ans: 0, exp: "Ek almadan doğrudan fiili ('gir') yer-yön bakımından belirttiği için YER-YÖN ZARFIDIR." },
+  { id: 11, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Yağmur başlayınca herkes 【içeriye】 koştu."", opts: ["Yer-Yön Zarfı", "İsim", "Edat", "Bağlaç"], ans: 1, exp: "Yer-yön bildiren sözcük yönelme hal eki (-e) aldığı anda zarf olmaktan çıkar ve İSİM olur." },
+  { id: 12, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Sınıfın 【en】 çalışkan öğrencisi ödül aldı."", opts: ["Üstünlük (Derecelendirme) Zarfı", "Belgisiz Sıfat", "Edat", "Bağlaç"], ans: 0, exp: "Sıfatın ('çalışkan') derecesini artırdığı için ÜSTÜNLÜK (DERECELENDİRME) ZARFIDIR." },
+  { id: 13, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Bu denemede 【çok】 soru çözdüm."", opts: ["Miktar Zarfı", "Belgisiz Sıfat", "Edat", "Belgisiz Zamir"], ans: 1, exp: "İsmin ('soru') önüne gelip sayısını belgisiz olarak belirttiği için BELGİSİZ SIFATTIR." },
+  { id: 14, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Sınav haftası yaklaşınca 【çok】 çalıştık."", opts: ["Miktar Zarfı", "Belgisiz Sıfat", "Edat", "Bağlaç"], ans: 0, exp: "Fiile ('çalıştık') sorulan 'Ne kadar çalıştık?' sorusuna cevap verdiği için MİKTAR ZARFIDIR." },
+  { id: 15, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Bu zor soruyu 【ancak】 sen çözebilirsin."", opts: ["Edat", "Bağlaç", "Zarf", "Sıfat"], ans: 0, exp: "Yerine 'sadece' getirilebildiği için ('sadece sen') EDATTIR." },
+  { id: 16, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Çok hızlı koştu 【ancak】 otobüse yetişemedi."", opts: ["Edat", "Bağlaç", "Zarf", "Sıfat"], ans: 1, exp: "Yerine 'ama, fakat' getirilebildiği için BAĞLAÇTIR." },
+  { id: 17, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Sabaha 【kadar】 masanın başında ders çalıştı."", opts: ["Edat", "Bağlaç", "Zaman Zarfı", "Sıfat"], ans: 0, exp: "'-e kadar' kalıbıyla zaman sınırı bildiren öbek kurduğu için EDATTIR." },
+  { id: 18, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"【Akşam】 üzerimize tatlı bir yorgunluk çöktü."", opts: ["Zaman Zarfı", "İsim", "Sıfat", "Edat"], ans: 1, exp: "Burada 'Ne zaman?' sorusuna cevap vermiyor; 'çöken ne?' sorusunun öznesi olarak bir vakit adıdır (İSİM)." },
+  { id: 19, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Yarın 【akşam】 bize yemeğe gelecekler."", opts: ["Zaman Zarfı", "İsim", "Sıfat", "Bağlaç"], ans: 0, exp: "'Ne zaman gelecekler?' sorusuna cevap verdiği için ZAMAN ZARFIDIR." },
+  { id: 20, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"【Nasıl】 bir üniversite hayal ediyorsun?"", opts: ["Soru Sıfatı", "Soru Zarfı", "Soru Zamiri", "Bağlaç"], ans: 0, exp: "İsmin ('üniversite') önüne gelip onu soru yoluyla belirttiği için SORU SIFATIDIR." },
+  { id: 21, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Bu kadar kısa sürede konuları 【nasıl】 bitirdin?"", opts: ["Soru Sıfatı", "Soru Zarfı", "Soru Zamiri", "Edat"], ans: 1, exp: "Fiile ('bitirdin') yönelip eylemin yapılış şeklini sorduğu için SORU ZARFIDIR." },
+  { id: 22, topic: "Sözcük Türleri", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"【O】, kütüphaneden dün ödünç aldığım kitaptır."", opts: ["İşaret Zamiri", "Kişi Zamiri", "İşaret Sıfatı", "Belgisiz Zamir"], ans: 0, exp: "İnsan dışı bir varlığın ('kitap') yerini tuttuğu için İŞARET ZAMİRİDİR." },
+  { id: 23, topic: "Sözcük Türleri", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"【O】, okulun en başarılı satranç oyuncusudur."", opts: ["İşaret Zamiri", "Kişi Zamiri", "İşaret Sıfatı", "Sıfat"], ans: 1, exp: "Bir insanın yerini tuttuğu için KİŞİ ZAMİRİDİR." },
+  { id: 24, topic: "Sözcük Türleri", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"【O】 kitabı mutlaka okumalısın."", opts: ["İşaret Zamiri", "Kişi Zamiri", "İşaret Sıfatı", "Belgisiz Sıfat"], ans: 2, exp: "İsmin ('kitabı') önüne gelip onu işaret ettiği için İŞARET SIFATIDIR." },
+  { id: 25, topic: "Sözcük Türleri", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"【Bazıları】 sabah erken kalkmayı hiç sevmez."", opts: ["Belgisiz Zamir", "Belgisiz Sıfat", "İşaret Zamiri", "Zarf"], ans: 0, exp: "İsimlerin yerini belgisizlik yoluyla tuttuğu ve çekim eki aldığı için BELGİSİZ ZAMİRDİR." },
+  { id: 26, topic: "Sözcük Türleri", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"【Bazı】 öğrenciler test çözerken süre tutuyor."", opts: ["Belgisiz Zamir", "Belgisiz Sıfat", "Niteleme Sıfatı", "Zarf"], ans: 1, exp: "İsmin ('öğrenciler') önüne geldiği için BELGİSİZ SIFATTIR." },
+  { id: 27, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Duydum 【ki】 denemede Türkiye derecesi yapmışsın."", opts: ["Bağlaç", "İlgi Zamiri", "Sıfat Yapan -ki", "Edat"], ans: 0, exp: "Fiilden sonra gelen ve ayrı yazılan 'ki' her zaman BAĞLAÇTIR." },
+  { id: 28, topic: "Sözcük Türleri", len: "drill", q: "Cümledeki işaretli ekin görevi nedir?
+
+"Benim telefonum şarjda, senin【ki】 masanın üstünde."", opts: ["Bağlaç", "İlgi Zamiri (-ki)", "Sıfat Yapan -ki", "İyelik Eki"], ans: 1, exp: "'Senin telefonun' tamlamasında düşen ismin yerini tuttuğu için İLGİ ZAMİRİDİR." },
+  { id: 29, topic: "Sözcük Türleri", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Çantada【ki】 notları bana uzatır mısın?"", opts: ["Bağlaç", "İlgi Zamiri", "Sıfat", "Zarf"], ans: 2, exp: "'-daki' ekiyle 'notlar' ismini nitelediği için SIFAT (işaret/yer belirten sıfat) görevindedir." },
+  { id: 30, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Bu havada dışarı çıkılır 【mı】 hiç!"", opts: ["Soru Edatı", "Bağlaç", "Soru Zarfı", "Soru Zamiri"], ans: 0, exp: "'mı / mi / mu / mü' her zaman SORU EDATI (ilgeci) kabul edilir (cümleye pekiştirme/şaşma anlamı katsa bile türü edattır)." },
+  { id: 31, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Senin 【gibi】 çalışkan bir arkadaşım olduğu için şanslıyım."", opts: ["Edat", "Bağlaç", "Zarf", "Sıfat"], ans: 0, exp: "Benzerlik ilgisi kuran 'gibi' her zaman EDATTIR." },
+  { id: 32, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Denize 【karşı】 oturup sıcak çayımızı yudumladık."", opts: ["Edat", "Sıfat", "Zarf", "İsim"], ans: 0, exp: "'-e karşı' yönelme edat öbeği oluşturduğu için EDATTIR." },
+  { id: 33, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"【Karşı】 daireye yeni bir aile taşınmış."", opts: ["Edat", "Sıfat", "Zarf", "Zamir"], ans: 1, exp: "'Daire' isminin önüne gelip yerini belirttiği için SIFATTIR." },
+  { id: 34, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Bu konuyu 【pek】 iyi anlamış görünüyorsun."", opts: ["Miktar (Derecelendirme) Zarfı", "Niteleme Sıfatı", "Edat", "Bağlaç"], ans: 0, exp: "'İyi' durum zarfının derecesini artırdığı için MİKTAR (DERECELENDİRME) ZARFIDIR." },
+  { id: 35, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Sınava girmeden 【önce】 kimliklerini kontrol ettiler."", opts: ["Zaman Zarfı (Edat öbeği içinde)", "Edat", "Bağlaç", "İsim"], ans: 1, exp: "'-den önce' kalıbıyla zaman sıralaması bildiren EDATTIR." },
+  { id: 36, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Bu projeyi 【önce】 ben düşündüm."", opts: ["Zaman Zarfı", "Edat", "Sıfat", "Bağlaç"], ans: 0, exp: "Tek başına fiile ('düşündüm') 'Ne zaman?' sorusuyla bağlandığı için ZAMAN ZARFIDIR." },
+  { id: 37, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"【Ne】 aradı 【ne】 de bir haber gönderdi."", opts: ["Bağlaç", "Soru Zamiri", "Soru Sıfatı", "Zarf"], ans: 0, exp: "Tekrarlı bağlaç ('ne ... ne ...') olarak cümleleri bağladığı için BAĞLAÇTIR." },
+  { id: 38, topic: "Sözcük Türleri", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Pazardan elma, armut ve muz aldım; 【ne】 alacağımı şaşırdım."", opts: ["Soru Zamiri", "Soru Sıfatı", "Soru Zarfı", "Bağlaç"], ans: 0, exp: "Cevabı bir isim ('elma', 'şunu') olduğu için SORU ZAMİRİDİR." },
+  { id: 39, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Bana 【ne】 bakıp duruyorsun öyle?"", opts: ["Soru Zarfı ('Neden' anlamında)", "Soru Zamiri", "Soru Sıfatı", "Bağlaç"], ans: 0, exp: "'Neden, niçin' anlamında kullanıldığı için SORU ZARFIDIR." },
+  { id: 40, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Bütün bunları 【senin için】 hazırladım."", opts: ["Edat", "Bağlaç", "Zarf", "Zamir"], ans: 0, exp: "'İçin' sözcüğü özgülük/amaç ilgisi kuran katıksız bir EDATTIR." },
+
+  // =========================================================================
+  // BÖLÜM 2: YAZIM KURALLARI - BOL KISA PRATİK SORULARI (41 - 85)
+  // =========================================================================
+  { id: 41, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı güncel TDK'ye göre DOĞRUDUR?", opts: ["Ünvan", "Unvan", "Ünüvan", "Unuvan"], ans: 1, exp: "TDK güncel sözlüğünde 'unvan' doğrudur." },
+  { id: 42, topic: "Yazım Kuralları", len: "short", q: "TDK'ye göre hangi yiyecek adı BİTİŞİK yazılır?", opts: ["Çiğ börek", "Yeşilzeytin", "Talaş böreği", "İçli köfte"], ans: 1, exp: "'Yeşilzeytin' ve 'siyahzeytin' bitişik; 'çiğ börek' ayrı yazılır." },
+  { id: 43, topic: "Yazım Kuralları", len: "short", q: "Aşağıdakilerden hangisinin yazımı YANLIŞTIR?", opts: ["Doğalgaz", "Kayyum", "Boy pos", "Hasıraltı"], ans: 3, exp: "'Hasır altı' ayrı yazılır. Diğer üçü TDK güncel yazımlarıdır." },
+  { id: 44, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı DOĞRUDUR?", opts: ["Sürpriz", "Süpriz", "Sürpiriz", "Süpiriz"], ans: 0, exp: "Doğru yazım 'sürpriz' şeklindedir." },
+  { id: 45, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı DOĞRUDUR?", opts: ["Orjinal", "Orijinal", "Orjinâl", "Orijinâl"], ans: 1, exp: "Doğru yazım 'orijinal' şeklindedir." },
+  { id: 46, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı YANLIŞTIR?", opts: ["Kılavuz", "Klavuz", "Stajyer", "Kramp"], ans: 1, exp: "'Klavuz' yanlıştır; ilk hecede 'ı' bulunur: 'kılavuz'." },
+  { id: 47, topic: "Yazım Kuralları", len: "short", q: "Aşağıdakilerden hangisi BİTİŞİK yazılır?", opts: ["Art arda", "Peş peşe", "Birdenbire", "Yan yana"], ans: 2, exp: "İkilemeler ayrı yazılır; 'birdenbire' ikileme değil kalıplaşmış zarftır, bitişiktir." },
+  { id: 48, topic: "Yazım Kuralları", len: "short", q: "Aşağıdaki 'ki'lerden hangisi YANLIŞ yazılmıştır?", opts: ["Oysaki", "Halbuki", "Mademki", "İlla ki"], ans: 3, exp: "SOnBAHÇeMi kodlamasına göre 'illaki' bitişik yazılır." },
+  { id: 49, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı YANLIŞTIR?", opts: ["Birçok", "Birkaç", "Hiçbir", "Herşey"], ans: 3, exp: "'Şey' sözcüğü her zaman ayrı yazılır: 'her şey'." },
+  { id: 50, topic: "Yazım Kuralları", len: "short", q: "Aşağıdaki birleşik fiillerden hangisi BİTİŞİK yazılır?", opts: ["Fark etmek", "Terk etmek", "Hissetmek", "Arz etmek"], ans: 2, exp: "'His + etmek' birleşirken ünsüz türemesi ('s') olduğu için bitişik yazılır." },
+  { id: 51, topic: "Yazım Kuralları", len: "short", q: "Aşağıdaki birleşik fiillerden hangisi AYRI yazılır?", opts: ["Kaybolmak", "Reddetmek", "Affetmek", "Vaadetmek"], ans: 3, exp: "Ses düşmesi veya türemesi olmadığı için 'vaat etmek' ayrı yazılır." },
+  { id: 52, topic: "Yazım Kuralları", len: "short", q: "Hangisinde yön adının yazımı YANLIŞTIR?", opts: ["Kuzey Amerika", "Batı Karadeniz", "İzmir'in Batısı", "Doğu Anadolu"], ans: 2, exp: "Özel isimden sonra gelen yön adları küçük yazılır: 'İzmir'in batısı'." },
+  { id: 53, topic: "Yazım Kuralları", len: "short", q: "Hangi kısaltmaya getirilen ek YANLIŞTIR?", opts: ["TDK'nin", "THY'nin", "cm'yi", "kg'dan"], ans: 3, exp: "Küçük harfli kısaltmalar kelimenin okunuşuna göre ek alır: 'kilogramdan' -> 'kg'den'." },
+  { id: 54, topic: "Yazım Kuralları", len: "short", q: "Hangi sayının yazımı YANLIŞTIR?", opts: ["Otuz beş", "Yüz yirmi", "7'şer", "15.30'da"], ans: 2, exp: "Üleştirme sayıları rakamla yazılmaz: 'yedişer'." },
+  { id: 55, topic: "Yazım Kuralları", len: "short", q: "Hangisi BİTİŞİK yazılır?", opts: ["Bilinçaltı", "Su altı", "Yer altı (maden)", "Deri altı"], ans: 0, exp: "Somut yer bildirmeyen 'alt, üst, üzeri' sözleri bitişik yazılır." },
+  { id: 56, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı DOĞRUDUR?", opts: ["Akşamüstü", "Akşam üstü", "Haftasonu", "Haftaiçi"], ans: 0, exp: "'Akşamüstü' bitişik; 'hafta sonu' ve 'hafta içi' ayrı yazılır." },
+  { id: 57, topic: "Yazım Kuralları", len: "short", q: "Hangi tarih yazımı YANLIŞTIR?", opts: ["10 Kasım 1938", "23 Nisan Salı", "Mart ayının 15'i", "19 mayıs 1919"], ans: 3, exp: "Belirli tarih bildiren ay adı büyük harfle başlar: '19 Mayıs 1919'." },
+  { id: 58, topic: "Yazım Kuralları", len: "short", q: "Hangisinde kesme işareti YANLIŞ kullanılmıştır?", opts: ["Türkiye'nin", "Çanakkale'ye", "Kızılay'a", "Türkçe'mizin"], ans: 3, exp: "Yapım eki almış özel isimlere ('Türk-çe') kesme işareti konmaz." },
+  { id: 59, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı DOĞRUDUR?", opts: ["Traş", "Tıraş", "Tireş", "Tıraş"], ans: 1, exp: "İlk hecede 'ı' bulunur: 'tıraş'." },
+  { id: 60, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı YANLIŞTIR?", opts: ["Egzoz", "Egzost", "Şoför", "Kravat"], ans: 1, exp: "Doğru yazım 'egzoz' şeklindedir." },
+  { id: 61, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı DOĞRUDUR?", opts: ["Makina", "Makine", "Mekine", "Makinâ"], ans: 1, exp: "TDK'ye göre doğru yazım 'makine'dir." },
+  { id: 62, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı DOĞRUDUR?", opts: ["Meyva", "Meyve", "Mevya", "Mayva"], ans: 1, exp: "Doğru yazım 'meyve'dir." },
+  { id: 63, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı YANLIŞTIR?", opts: ["Poğaça", "Pohaça", "Sandviç", "Bisküvi"], ans: 1, exp: "Doğru yazım 'poğaça'dır." },
+  { id: 64, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı DOĞRUDUR?", opts: ["Kiprik", "Kirpik", "Kipirik", "Kırpik"], ans: 1, exp: "Doğru yazım 'kirpik'tir." },
+  { id: 65, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı YANLIŞTIR?", opts: ["Ataş", "Ataç", "Kontör", "Komodin"], ans: 1, exp: "TDK'ye göre doğru yazım 'ataş'tır." },
+  { id: 66, topic: "Yazım Kuralları", len: "short", q: "Hangisi BİTİŞİK yazılır?", opts: ["Kuru yemiş", "Çiğ köfte", "Bülbülyuvası (tatlı)", "Arnavut kaldırımı"], ans: 2, exp: "Yiyecek/tatlı adlarında benzetme yoluyla oluşan ve anlam kayması taşıyan 'bülbülyuvası' bitişik yazılır." },
+  { id: 67, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı DOĞRUDUR?", opts: ["Hoşçakal", "Hoşça kal", "Sağol", "Allahaısmarladık"], ans: 1, exp: "'Hoşça kal' ve 'sağ ol' ayrı; 'Allahaısmarladık' bitişik yazılır. (B şıkkı doğrudur)." },
+  { id: 68, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı YANLIŞTIR?", opts: ["Başrol", "Başöğretmen", "Başhekim", "Baş köşe"], ans: 3, exp: "'Baş' sözcüğüyle kurulan sıfat tamlamaları bitişik yazılır: 'başköşe'." },
+  { id: 69, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı DOĞRUDUR?", opts: ["Öngörü", "Ön görü", "Önyargı", "Önsezi"], ans: 0, exp: "'Öngörü' ve 'önsezi' bitişik; 'ön yargı' ve 'ön söz' ayrı yazılır." },
+  { id: 70, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı YANLIŞTIR?", opts: ["Ön söz", "Ön yargı", "Altyazı", "Ana dil"], ans: 2, exp: "'Altyazı' değil, 'alt yazı' şeklinde ayrı yazılır." },
+  { id: 71, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı DOĞRUDUR?", opts: ["Röportaj", "Röpörtaj", "Röpartaj", "Raportaj"], ans: 0, exp: "Doğru yazım 'röportaj'dır." },
+  { id: 72, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı YANLIŞTIR?", opts: ["Koleksiyon", "Kolleksiyon", "Paragraf", "Program"], ans: 1, exp: "Tek 'l' ile yazılır: 'koleksiyon'." },
+  { id: 73, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı DOĞRUDUR?", opts: ["Doküman", "Döküman", "Dökuman", "Dokuman"], ans: 0, exp: "Doğru yazım 'doküman'dır." },
+  { id: 74, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı YANLIŞTIR?", opts: ["Eşofman", "Eşortman", "Antrenman", "Restoran"], ans: 1, exp: "Doğru yazım 'eşofman'dır." },
+  { id: 75, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı DOĞRUDUR?", opts: ["İnisiyatif", "İnsiyatif", "İnsiyatıf", "İnisyatıf"], ans: 0, exp: "Doğru yazım 'inisiyatif'tir." },
+
+  // =========================================================================
+  // BÖLÜM 3: DİĞER TÜM TYT DİL BİLGİSİ ALT KONULARI - KISA PRATİK SORULARI (76 - 195)
+  // =========================================================================
+  // --- ZARF - BAĞLAÇ - EDAT (EK KISA) ---
+  { id: 76, topic: "Zarf - Bağlaç - Edat", len: "short", q: "Hangi cümlede 'de/da' BAĞLAÇTIR?", opts: ["Kitabım okulda kalmış.", "Bu soruyu ben de çözdüm.", "Bahçede çiçekler açmış.", "Yolda eski bir dostuma rastladım."], ans: 1, exp: "'Ben de' ifadesindeki 'de' cümleden çıkarıldığında anlam bozulmaz, bağlaçtır." },
+  { id: 77, topic: "Zarf - Bağlaç - Edat", len: "short", q: "Hangi cümlede İKİLEME ZARF görevindedir?", opts: ["Eğri büğrü yollardan geçtik.", "Yavaş yavaş zirveye yaklaşıyorduk.", "İri iri elmalar toplamış.", "Sıcak sıcak poğaçalar aldık."], ans: 1, exp: "'Yaklaşıyorduk' fiilinin nasıl yapıldığını belirttiği için durum zarfıdır; diğerleri sıfattır." },
+  { id: 78, topic: "Zarf - Bağlaç - Edat", len: "short", q: "'Göre' edatı hangi cümleye 'uygunluk' anlamı katmıştır?", opts: ["Bana göre bu karar yanlış.", "Tam ayağıma göre bir ayakkabı buldum.", "Düne göre hava bugün daha sıcak.", "Söylediklerine göre yarın gelecekmiş."], ans: 1, exp: "'Ayağıma uygun' anlamı taşır." },
+  { id: 79, topic: "Zarf - Bağlaç - Edat", len: "short", q: "'Beri' sözcüğü hangi cümlede YER-YÖN ZARFIDIR?", opts: ["İki yıldan beri görüşmüyoruz.", "Biraz beri gel de yüzünü göreyim.", "Beri tarafta kimse kalmamış.", "Öteden beri aynı şeyi söyler."], ans: 1, exp: "Ek almadan fiile ('gel') yer-yön bildirdiği için yer-yön zarfıdır." },
+  { id: 80, topic: "Zarf - Bağlaç - Edat", len: "short", q: "Hangi cümlede ZAMAN ZARFI vardır?", opts: ["Sabahlar bana hep umut verir.", "Haftaya tüm sınavlar bitiyor.", "Geçen yıl çok verimliydi.", "Yaz mevsimini çok severim."], ans: 1, exp: "'Ne zaman bitiyor? Haftaya.' Zaman zarfıdır." },
+  { id: 81, topic: "Zarf - Bağlaç - Edat", len: "short", q: "'İçin' edatı hangi cümleye 'neden-sonuç' anlamı katmıştır?", opts: ["Senin için buraya kadar geldim.", "Çok çalıştığı için sınavı kazandı.", "Bu kitap çocuklar için yazılmış.", "Vatan için canını feda etti."], ans: 1, exp: "Sınavı kazanmasının nedeni çok çalışmasıdır." },
+  { id: 82, topic: "Zarf - Bağlaç - Edat", len: "short", q: "'Hem ... hem ...' bağlacı hangi cümlede NESNELERİ bağlamıştır?", opts: ["Hem ağlarım hem giderim.", "Hem kitabı hem defteri çantaya koydu.", "Hem Ali hem Veli sınava girdi.", "Hem hızlı hem dikkatli koştu."], ans: 1, exp: "'Neyi koydu? Hem kitabı hem defteri' (Belirtili nesneleri bağlamış)." },
+  { id: 83, topic: "Zarf - Bağlaç - Edat", len: "short", q: "Hangi cümlede SORU ANLAMI ZARFLA sağlanmıştır?", opts: ["Hangi kitabı beğendin?", "Bana ne aldın?", "Toplantı ne zaman başlayacak?", "Kim bu soruyu çözecek?"], ans: 2, exp: "'Ne zaman' soru zarfıdır." },
+  { id: 84, topic: "Zarf - Bağlaç - Edat", len: "short", q: "'Üzere' edatı hangi cümleye 'koşul (şart)' anlamı katmıştır?", opts: ["Güneş batmak üzereydi.", "Yarın geri vermek üzere kitabımı alabilirsin.", "Seni görmek üzere yola çıktım.", "Söylediğim üzere hareket edin."], ans: 1, exp: "'Geri vermen şartıyla' anlamı katar." },
+  { id: 85, topic: "Zarf - Bağlaç - Edat", len: "short", q: "Hangi cümlede ZARF bir başka ZARFI derecelendirmiştir?", opts: ["Çok güzel bir resim çizmiş.", "En çalışkan öğrenci oydu.", "Oldukça hızlı yürüyordu.", "Pek sıcak bir gündü."], ans: 2, exp: "'Hızlı' durum zarfıdır; 'oldukça' sözcüğü bu zarfın derecesini artırmıştır." },
+
+  // --- SÖZCÜK TÜRLERİ (EK KISA) ---
+  { id: 86, topic: "Sözcük Türleri", len: "short", q: "Hangi cümlede BELİRTİSİZ İSİM TAMLAMASI vardır?", opts: ["Kapının kolu kırılmış.", "Türkçe defteri masada kalmış.", "Mavi gökyüzü içimizi açtı.", "Eski evin çatısı akıyordu."], ans: 1, exp: "Tamlayanı ek almamış, tamlananı iyelik eki almış: 'Türkçe defteri'." },
+  { id: 87, topic: "Sözcük Türleri", len: "short", q: "Hangi cümlede TAMLAyanı ile TAMLANANI yer değiştirmiş isim tamlaması vardır?", opts: ["Çok güzeldi kokusu baharın.", "Baharın kokusu çok güzeldi.", "Kır çiçekleri her yeri sarmıştı.", "Deniz kıyısında yürüdük."], ans: 0, exp: "'Baharın kokusu' -> 'kokusu baharın'." },
+  { id: 88, topic: "Sözcük Türleri", len: "short", q: "Hangi cümlede PEKİŞTİRME SIFATI vardır?", opts: ["Masayı tertemiz silmiş.", "Masmavi deniz bizi büyülüyordu.", "Çocuk sapasağlam görünüyordu.", "Odayı pırıl pırıl yapmış."], ans: 1, exp: "'Masmavi' kelimesi 'deniz' ismini nitelediği için pekiştirme sıfatıdır; diğerleri fiili nitelediği için zarftır." },
+  { id: 89, topic: "Sözcük Türleri", len: "short", q: "Hangi cümlede KÜÇÜLTME SIFATI vardır?", opts: ["Kedicik sütünü içti.", "Ufacık bir evde yaşıyorlardı.", "Bademcik ameliyatı oldu.", "Tepecik rüzgâr alıyordu."], ans: 1, exp: "'Ufacık ev' ismini nitelediği için küçültme sıfatıdır; diğerleri kalıcı isimdir." },
+  { id: 90, topic: "Sözcük Türleri", len: "short", q: "Hangi cümlede UNVAN SIFATI vardır?", opts: ["Yaşlı adam bastonuna yaslandı.", "Doktor Kemal Bey hastaları muayene etti.", "Çalışkan gençler ödüllendirildi.", "Küçük kız annesine el salladı."], ans: 1, exp: "'Doktor' ve 'Bey' özel ismin önüne/sonuna gelen unvan sıfatlarıdır." },
+  { id: 91, topic: "Sözcük Türleri", len: "short", q: "Hangi cümlede DÖNÜŞLÜLÜK ZAMİRİ vardır?", opts: ["Herkes dışarı çıktı.", "Bunu kendi isteğiyle yaptı.", "Şunları rafa dizelim.", "Kimse kapıyı açmadı."], ans: 1, exp: "'Kendi' sözcüğü Türkçedeki tek dönüşlülük zamiridir." },
+  { id: 92, topic: "Sözcük Türleri", len: "short", q: "Hangi cümlede TOPLULUK İSMİ vardır?", opts: ["Ağaçlar yaprak döktü.", "Ordu sabaha karşı harekete geçti.", "Kuşlar gökyüzünde süzülüyor.", "Kitaplar rafa dizildi."], ans: 1, exp: "Çoğul eki almadığı halde birden çok varlığı karşılayan 'ordu' topluluk ismidir." },
+  { id: 93, topic: "Sözcük Türleri", len: "short", q: "Hangi cümlede SOYUT İSİM vardır?", opts: ["Rüzgâr yaprakları savurdu.", "Sevgi her engeli aşar.", "Yağmur toprağı ıslattı.", "Işık gözlerimizi kamaştırdı."], ans: 1, exp: "Beş duyu organıyla algılanamayan 'sevgi' soyut isimdir." },
+  { id: 94, topic: "Sözcük Türleri", len: "short", q: "Hangi cümlede KESİR SAYI SIFATI vardır?", opts: ["Beşer elma aldık.", "Üçüncü katta oturuyor.", "Yarım ekmek tost yedi.", "İki gün sonra dönecek."], ans: 2, exp: "'Yarım ekmek' kesir sayı sıfatıdır." },
+  { id: 95, topic: "Sözcük Türleri", len: "short", q: "Hangi cümlede SORU ZAMİRİ vardır?", opts: ["Hangi yolu takip edelim?", "Bu hediyeyi kim getirdi?", "Kaç gün tatil yapacaksınız?", "Neden bana haber vermedin?"], ans: 1, exp: "'Kim' sözcüğünün cevabı bir isim/zamirdir ('Ali', 'O'), bu yüzden soru zamiridir." },
+
+  // --- SES BİLGİSİ (EK KISA) ---
+  { id: 96, topic: "Ses Bilgisi", len: "short", q: "'Diyecek' kelimesinde hangi ses olayı vardır?", opts: ["Ünlü daralması", "Ünlü düşmesi", "Ünsüz yumuşaması", "Ünsüz benzeşmesi"], ans: 0, exp: "'De-y-ecek' -> 'e' geniş ünlüsü 'i' dar ünlüsüne dönüşmüştür." },
+  { id: 97, topic: "Ses Bilgisi", len: "short", q: "'Ufacık' kelimesinde görülen ses olayı nedir?", opts: ["Ünsüz düşmesi", "Ünlü türemesi", "Ünsüz türemesi", "Ünlü daralması"], ans: 0, exp: "'Ufak + cık' birleşiminde 'k' ünsüzü düşmüştür." },
+  { id: 98, topic: "Ses Bilgisi", len: "short", q: "'Azıcık' kelimesinde hangi ses olayı vardır?", opts: ["Ünlü türemesi", "Ünsüz düşmesi", "Ünlü daralması", "Ünsüz yumuşaması"], ans: 0, exp: "'Az + cık' birleşiminde araya 'ı' ünlüsü türemiştir." },
+  { id: 99, topic: "Ses Bilgisi", len: "short", q: "'Reddetti' kelimesinde hangi iki ses olayı vardır?", opts: ["Ünsüz türemesi ve ünsüz benzeşmesi", "Ünlü düşmesi ve yumuşama", "Ünlü türemesi ve benzeşme", "Ünsüz düşmesi ve ulama"], ans: 0, exp: "'Ret + etti' -> 'd' türemesi + yumuşama; ayrıca '-di' eki 't' sert ünsüzünden dolayı '-ti' olmuş (benzeşme)." },
+  { id: 100, topic: "Ses Bilgisi", len: "short", q: "'Oynuyor' kelimesindeki ses olayları nelerdir?", opts: ["Ünlü düşmesi ve ünlü daralması", "Ünsüz yumuşaması ve türeme", "Ünlü türemesi ve benzeşme", "Sadece ünlü daralması"], ans: 0, exp: "'Oyun-a-yor' -> 'u' düşmüş (ünlü düşmesi), 'a -> u' olmuş (ünlü daralması)." },
+  { id: 101, topic: "Ses Bilgisi", len: "short", q: "Aşağıdakilerin hangisinde ULAMA vardır?", opts: ["Dün akşam bize geldi.", "Kapıyı yavaşça açtı.", "Kırmızı kalemi aldı.", "Sabah erkenden uyandı."], ans: 0, exp: "Ünsüzle biten kelimeden ('Dün') sonra ünlüyle başlayan kelime ('akşam') geldiği için ulama vardır." },
+  { id: 102, topic: "Ses Bilgisi", len: "short", q: "'Yalnız' kelimesinde hangi ses olayı vardır?", opts: ["Ünlü düşmesi", "Ünsüz düşmesi", "Ünlü daralması", "Ünsüz türemesi"], ans: 0, exp: "Kelimenin kökü 'yalın'dır; '-ız' eki alırken 'ı' ünlüsü düşmüştür." },
+  { id: 103, topic: "Ses Bilgisi", len: "short", q: "'Bitki' kelimesinde hangi ses olayı vardır?", opts: ["Ünsüz benzeşmesi (sertleşmesi)", "Ünsüz yumuşaması", "Ünlü düşmesi", "Ünsüz türemesi"], ans: 0, exp: "'Bit-' fiiline gelen '-gi' yapım eki, 't' sert ünsüzünün etkisiyle '-ki' olmuştur." },
+  { id: 104, topic: "Ses Bilgisi", len: "short", q: "'Ağacı' kelimesinde hangi ses olayı vardır?", opts: ["Ünsüz yumuşaması", "Ünsüz sertleşmesi", "Ünlü düşmesi", "Ünlü türemesi"], ans: 0, exp: "'Ağaç + ı' -> 'ç' sert ünsüzü 'c' yumuşak ünsüzüne dönüşmüştür." },
+  { id: 105, topic: "Ses Bilgisi", len: "short", q: "'Çocukçağız' kelimesinde hangi ses olayı vardır?", opts: ["Ünsüz yumuşaması", "Ünsüz düşmesi", "Ünlü türemesi", "Ünsüz benzeşmesi"], ans: 0, exp: "'Çocuk + cağız' -> 'k' ünsüzü 'ğ'ye yumuşamıştır." },
+
+  // --- SÖZCÜKTE YAPI (EK KISA) ---
+  { id: 106, topic: "Sözcükte Yapı", len: "short", q: "Hangi kelimenin kökü SESTEŞ (eş sesli) köktür?", opts: ["Gülüş", "Tuzluk", "Boya", "Savaş"], ans: 0, exp: "'Gül' hem çiçek (isim) hem de gülmek (fiil) anlamında anlamca ilgisiz sesteş köktür." },
+  { id: 107, topic: "Sözcükte Yapı", len: "short", q: "Hangi kelimenin kökü ORTAK (kökteş) köktür?", opts: ["Boyacı", "Yazlık", "Gözlük", "Suluk"], ans: 0, exp: "'Boya' (isim) ve 'boyamak' (fiil) arasında anlam bağı olduğu için ortak köktür." },
+  { id: 108, topic: "Sözcükte Yapı", len: "short", q: "Hangi sözcük YAPISI BAKIMINDAN birleşiktir?", opts: ["Bilgisayar", "Bilgisiz", "Bilgili", "Bilgin"], ans: 0, exp: "'Bilgi' ve 'sayar' sözcüklerinin birleşmesiyle oluşmuş birleşik isimdir." },
+  { id: 109, topic: "Sözcükte Yapı", len: "short", q: "Hangi fiil YAPISI BAKIMINDAN kurallı birleşik fiildir?", opts: ["Yardım etti", "Bakakaldı", "Fark etti", "Hasta oldu"], ans: 1, exp: "'Bakmak + kalmak' sürerlik bildiren kurallı birleşik fiildir." },
+  { id: 110, topic: "Sözcükte Yapı", len: "short", q: "'-ım / -im' eki hangi kelimede YAPIM EKİDİR?", opts: ["Evim", "Kalemim", "Ölüm", "Kitabım"], ans: 2, exp: "'Öl-' fiilinden 'ölüm' ismini türettiği için fiilden isim yapım ekidir; diğerleri iyelik ekidir." },
+  { id: 111, topic: "Sözcükte Yapı", len: "short", q: "'-ler / -lar' eki hangi cümlede 'abartma' anlamı katmıştır?", opts: ["Çocuklar bahçede oynuyor.", "Dünyalar kadar ödevim var.", "Türkler misafirperverdir.", "Akşamları yürüyüş yaparız."], ans: 1, exp: "'Dünyalar kadar' ifadesinde abartma anlamı vardır." },
+  { id: 112, topic: "Sözcükte Yapı", len: "short", q: "Hangi sözcükte İYELİK EKİ yoktur?", opts: ["Annem", "Defterin", "Okulu (boyadılar)", "Bahçesi"], ans: 2, exp: "'Okulu boyadılar' cümlesindeki '-u' belirtme hal ekidir." },
+  { id: 113, topic: "Sözcükte Yapı", len: "short", q: "Hangi kelime FİİLDEN İSİM yapım eki almıştır?", opts: ["Tuzluk", "Silgi", "Simitçi", "Kardeşlik"], ans: 1, exp: "'Sil-' fiilinden 'silgi' ismi türemiştir." },
+  { id: 114, topic: "Sözcükte Yapı", len: "short", q: "Hangi kelime İSİMDEN FİİL yapım eki almıştır?", opts: ["Gözledi", "Sevindi", "Yazdırdı", "Koşturdu"], ans: 0, exp: "'Göz' isminden 'gözle-' fiili türemiştir." },
+  { id: 115, topic: "Sözcükte Yapı", len: "short", q: "'Yapabilirim' fiilinin olumsuzu aşağıdakilerden hangisidir?", opts: ["Yapmam", "Yapamam", "Yapmayacağım", "Yapmıyorum"], ans: 1, exp: "Yeterlik fiilinin (-ebil) olumsuzunda 'bil' düşer, '-e/-a' kalır: 'yapamam'." },
+
+  // --- FİİLİMSİLER & ÇATI (EK KISA) ---
+  { id: 116, topic: "Fiilimsiler & Çatı", len: "short", q: "Hangi cümlede üç fiilimsi türüne (isim-fiil, sıfat-fiil, zarf-fiil) de örnek vardır?", opts: ["Koşarak gelen çocuk gülmeye başladı.", "Eve gidip ders çalışacağım.", "Okuyan insanlar her zaman gelişir.", "Yağmur dinince dışarı çıktık."], ans: 0, exp: "Koşarak (zarf-fiil), gelen (sıfat-fiil), gülmeye (isim-fiil)." },
+  { id: 117, topic: "Fiilimsiler & Çatı", len: "short", q: "'-mez' eki hangi cümlede SIFAT-FİİL görevindedir?", opts: ["Bu adam hiç kimseye güvenmez.", "Dönülmez akşamın ufkundayız.", "Yarın okula gelmez.", "O asla yalan söylemez."], ans: 1, exp: "'Akşam' ismini nitelediği için sıfat-fiildir; diğerleri geniş zaman olumsuzudur." },
+  { id: 118, topic: "Fiilimsiler & Çatı", len: "short", q: "'-miş' eki hangi cümlede SIFAT-FİİL görevindedir?", opts: ["Dün akşam bize gelmiş.", "Sararmış yapraklar dökülüyor.", "Ödevlerini zamanında bitirmiş.", "Çok yorulmuş olmalı."], ans: 1, exp: "'Yapraklar' ismini nitelediği için sıfat-fiildir." },
+  { id: 119, topic: "Fiilimsiler & Çatı", len: "short", q: "Hangi cümlede ZARF-FİİL cümleye DURUM anlamı katmıştır?", opts: ["Eve gelince beni ara.", "Soruları düşünerek çözdü.", "Sen gideli buralar çok değişti.", "Yağmur yağarken dışarı çıktık."], ans: 1, exp: "'Nasıl çözdü? Düşünerek.' Durum anlamlı zarf-fiildir." },
+  { id: 120, topic: "Fiilimsiler & Çatı", len: "short", q: "Hangi cümle ÖZNESİNE GÖRE DÖNÜŞLÜ çatılıdır?", opts: ["Camlar dün silindi.", "Çocuk aynanın karşısında tarandı.", "Yollar belediye tarafından asfaltlandı.", "Davetiyeler misafirlere gönderildi."], ans: 1, exp: "İşi yapan da işten etkilenen de gerçek özne ('Çocuk') olduğu için dönüşlüdür." },
+  { id: 121, topic: "Fiilimsiler & Çatı", len: "short", q: "Hangi fiil ETTİRGEN çatılıdır?", opts: ["Ağlattı", "Okuttu", "Uyuttu", "Güldürdü"], ans: 1, exp: "'Okumak' zaten geçişlidir ('onu okumak'); '-t' eki alarak geçişlilik derecesi artırıldığı için ettirgendir. Diğerleri geçişsizden geçişli (oldurgan) olmuştur." },
+  { id: 122, topic: "Fiilimsiler & Çatı", len: "short", q: "Hangi fiil OLDURGAN çatılıdır?", opts: ["Yazdırdı", "Çözdürdü", "Pişirdi", "Taşıttı"], ans: 2, exp: "'Pişmek' geçişsizdir ('onu pişmek' olmaz); '-ir' ekiyle geçişli hale ('yemeği pişirdi') getirildiği için oldurgandır." },
+  { id: 123, topic: "Fiilimsiler & Çatı", len: "short", q: "Hangi cümlede SÖZDE ÖZNE vardır?", opts: ["Öğrenciler sınıfa girdi.", "Kırılan camlar yenisiyle değiştirildi.", "Rüzgâr yaprakları savurdu.", "Kedi sütü afiyetle içti."], ans: 1, exp: "Değiştirme işini yapan belli değildir; işten etkilenen 'Kırılan camlar' sözde öznedir." },
+  { id: 124, topic: "Fiilimsiler & Çatı", len: "short", q: "'-me / -ma' eki hangi cümlede İSİM-FİİL değil, OLUMSUZLUK ekidir?", opts: ["Yüzme öğrenmek istiyorum.", "Sakın bu havada denize girme!", "Okuma alışkanlığı kazanmalısın.", "Danışma masasına soralım."], ans: 1, exp: "Emir kipinin olumsuzunu yaptığı için olumsuzluk ekidir." },
+  { id: 125, topic: "Fiilimsiler & Çatı", len: "short", q: "Hangi cümlede İŞTEŞLİK 'karşılıklı yapma' anlamı taşır?", opts: ["Kuşlar ağaçlara üşüştü.", "İki eski dost hasretle kucaklaştı.", "Çocuklar bahçede koşuştu.", "İnsanlar meydanda toplanmıştı."], ans: 1, exp: "Kucaklaşmak karşılıklı yapılan bir eylemdir." },
+
+  // --- CÜMLENİN ÖGELERİ & TÜRLERİ (EK KISA) ---
+  { id: 126, topic: "Cümlenin Ögeleri & Türleri", len: "short", q: "Hangi cümlede VURGULANAN öge ZARF TAMLAYICISIDIR?", opts: ["Babam bu kitabı bana dün aldı.", "Babam dün bana bu kitabı aldı.", "Bu kitabı dün bana babam aldı.", "Babam dün bu kitabı bana aldı."], ans: 0, exp: "Yüklemden ('aldı') hemen önce gelen 'dün' zarf tamlayıcısıdır ve vurgulanmıştır." },
+  { id: 127, topic: "Cümlenin Ögeleri & Türleri", len: "short", q: "Hangi cümlede YER TAMLAYICISI (Dolaylı Tümleç) yoktur?", opts: ["Okuldan eve yürüyerek döndü.", "Masanın üzerindeki kalemi aldı.", "Bahçede çocuklarla top oynadı.", "Ankara'ya yarın sabah gidecek."], ans: 1, exp: "'Neyi aldı? Masanın üzerindeki kalemi' (Belirtili Nesne). 'Nereye, nerede, nereden' sorularına cevap veren öge yoktur." },
+  { id: 128, topic: "Cümlenin Ögeleri & Türleri", len: "short", q: "Hangi cümle YAPISINA GÖRE BASİT cümledir?", opts: ["Eve gelince beni aradı.", "Dün akşam çok güzel bir film izledik.", "Çalışırsan mutlaka başarırsın.", "Geldi ve hemen odasına geçti."], ans: 1, exp: "Tek yüklemi olan ve içinde fiilimsi bulunmayan cümle basittir." },
+  { id: 129, topic: "Cümlenin Ögeleri & Türleri", len: "short", q: "Hangi cümle YAPISINA GÖRE BAĞLI cümledir?", opts: ["Çok çalıştı ama sınavı kazanamadı.", "Çok çalışıp sınavı kazandı.", "Çok çalışarak hedefine ulaştı.", "Sınavı kazanınca çok sevindi."], ans: 0, exp: "İki yüklem ('çalıştı' ve 'kazanamadı') bir bağlaçla ('ama') bağlandığı için bağlı cümledir." },
+  { id: 130, topic: "Cümlenin Ögeleri & Türleri", len: "short", q: "Hangi cümle YÜKLEMİNİN TÜRÜNE GÖRE İSİM cümlesidir?", opts: ["Bütün gün durmadan çalıştı.", "En büyük hayali doktor olmaktı.", "Yarın sabah yola çıkıyoruz.", "Kitabı masanın üstüne koydu."], ans: 1, exp: "Yüklemi fiilimsi ('olmaktı') olan cümleler isim cümlesi sayılır." },
+  { id: 131, topic: "Cümlenin Ögeleri & Türleri", len: "short", q: "Hangi cümlede BELİRTİSİZ NESNE vardır?", opts: ["Suyu bir dikişte içti.", "Pazardan taze meyve aldık.", "Çantasını sıranın üstüne koydu.", "Mektubu dikkatlice okudu."], ans: 1, exp: "'Ne aldık? Taze meyve' (Belirtme hal eki almadığı için belirtisiz nesne)." },
+  { id: 132, topic: "Cümlenin Ögeleri & Türleri", len: "short", q: "'Bana bu güzel haberi sen mi verdin?' cümlesinde VURGU hangi ögededir?", opts: ["Özne ('sen')", "Yer Tamlayıcısı ('Bana')", "Nesne ('bu güzel haberi')", "Yüklem ('verdin')"], ans: 0, exp: "Soru edatı 'mi' hangi ögeden sonra gelirse vurgu o ögededir ('sen mi')." },
+  { id: 133, topic: "Cümlenin Ögeleri & Türleri", len: "short", q: "Hangi cümle EKSİLTİLİ cümledir?", opts: ["Karşımızda masmavi bir deniz...", "Hava bugün çok güzel.", "Dün akşam bize geldi.", "Sessizce kapıyı kapattı."], ans: 0, exp: "Yüklemi söylenmemiş cümle eksiltili cümledir." },
+  { id: 134, topic: "Cümlenin Ögeleri & Türleri", len: "short", q: "Hangi cümle BİÇİMCE OLUMSUZ, ANLAMCA OLUMLUDUR?", opts: ["Seni sevmiyor değilim.", "Bugün okula gitmeyeceğim.", "Hiçbir soruyu çözemedim.", "Ne aradı ne sordu."], ans: 0, exp: "Biçimce olumsuzluk eki ('-me' ve 'değil') var ama anlamı 'seviyorum' (olumlu)." },
+  { id: 135, topic: "Cümlenin Ögeleri & Türleri", len: "short", q: "Hangi cümle BİÇİMCE OLUMLU, ANLAMCA OLUMSUZDUR?", opts: ["Ne aradı ne sordu.", "Bugün hava çok güzel.", "Sınavı başarıyla geçti.", "Bütün ödevlerini bitirdi."], ans: 0, exp: "Biçimce olumsuzluk eki yok ama anlamı 'aramadı ve sormadı' (olumsuz)." },
+
+  // --- NOKTALAMA İŞARETLERİ (EK KISA) ---
+  { id: 136, topic: "Noktalama İşaretleri", len: "short", q: "Hangi cümlede İKİ NOKTA (:) YANLIŞ kullanılmıştır?", opts: ["Kendimi tanıtayım: Ben Ahmet.", "Bana şunları söyledi: 'Yarın erken gel.'", "Eve geldim: hemen ders çalışmaya başladım.", "Pazardan iki şey aldım: elma ve armut."], ans: 2, exp: "Sıralı cümleleri ayırmak için iki nokta değil, virgül veya noktalı virgül kullanılır." },
+  { id: 137, topic: "Noktalama İşaretleri", len: "short", q: "Hangi cümlede KESME İŞARETİ DOĞRU kullanılmıştır?", opts: ["Ankara'lı", "Türkiye'miz", "TDK'nın", "Avrupa Birliği'ne"], ans: 3, exp: "'Avrupa Birliği' kurum adları arasında kesme işaretiyle ayrılan tek istisnadır." },
+  { id: 138, topic: "Noktalama İşaretleri", len: "short", q: "Hangi cümlede VİRGÜL anlam karışıklığını önlemek için kullanılmıştır?", opts: ["Oku, adam ol.", "Genç, doktorun odasına girdi.", "Elma, armut, muz aldık.", "Evet, yarın geliyorum."], ans: 1, exp: "Virgül kalkarsa 'Genç doktor' sıfat tamlaması olur; anlam karışıklığını önlemek için konmuştur." },
+  { id: 139, topic: "Noktalama İşaretleri", len: "short", q: "Sıra sayılarında nokta (.) ve kesme işareti birlikte kullanılır mı?", opts: ["Evet, 2.'inci yazılır.", "Hayır, ya 2. ya da 2'nci yazılır.", "Sadece büyük sayılarda kullanılır.", "İsteğe bağlıdır."], ans: 1, exp: "Hem nokta hem kesme işareti birlikte kullanılmaz: '2.' veya '2'nci' doğrudur." },
+  { id: 140, topic: "Noktalama İşaretleri", len: "short", q: "Hangi cümlede KISA ÇİZGİ (-) YANLIŞ kullanılmıştır?", opts: ["Çanakkale-İzmir yolu", "1914-1918 yılları", "Gidip-gelmek", "ürk-ek (ek gösterimi)"], ans: 2, exp: "İkilemelerin arasına hiçbir noktalama işareti konmaz." },
+  { id: 141, topic: "Noktalama İşaretleri", len: "short", q: "Soru anlamı taşıyan sıralı cümlelerde soru işareti (?) nereye konur?", opts: ["Her cümlenin sonuna", "En sona konur, aralara virgül konur", "İlk cümlenin sonuna", "Hiçbir yere konmaz"], ans: 1, exp: "Örnek: 'Çok yakından mı bu sesler, çok uzaklardan mı?'" },
+  { id: 142, topic: "Noktalama İşaretleri", len: "short", q: "Bilinmeyen veya şüpheyle karşılanan tarihler için hangi işaret kullanılır?", opts: ["Ünlem (!)", "Soru işareti (?)", "Üç nokta (...)", "Noktalı virgül (;)"], ans: 1, exp: "Örnek: 'Yunus Emre (1240?-1320)'." },
+  { id: 143, topic: "Noktalama İşaretleri", len: "short", q: "Hangi cümlede TERS EĞİK ÇİZGİ (\) kullanılır?", opts: ["Tarihlerin yazılışında", "Şiir dizelerinin yan yana yazımında", "Bilişimde dizin/dosya yollarında", "Adreslerde apartman-daire arasında"], ans: 2, exp: "Bilişim uygulamalarında art arda gelen dizinleri ayırt etmek için ters eğik çizgi kullanılır." },
+  { id: 144, topic: "Noktalama İşaretleri", len: "short", q: "Alay, kinaye veya küçümseme anlamı kazandırılmak istenen sözden hemen sonra yay ayraç içinde ne kullanılır?", opts: ["(!)", "(?)", "(...)", "(:)"], ans: 0, exp: "Örnek: 'İsteseymiş bir günde bitirirmiş(!) ama ne yazık ki vakti yokmuş.'" },
+  { id: 145, topic: "Noktalama İşaretleri", len: "short", q: "Özel adlara getirilen çokluk eki (-ler) kesme işaretiyle ayrılır mı?", opts: ["Evet, ayrılır.", "Hayır, ayrılmaz (Ahmetler, Türkler).", "Sadece kişi adlarında ayrılır.", "Sadece ülke adlarında ayrılır."], ans: 1, exp: "Özel adlara getirilen çokluk eki ve ondan sonra gelen diğer ekler kesmeyle ayrılmaz." },
+
+  // --- ANLATIM BOZUKLUKLARI (EK KISA) ---
+  { id: 146, topic: "Anlatım Bozuklukları", len: "short", q: "'Şüphesiz bu sorunu mutlaka çözecektir.' cümlesindeki bozukluğun nedeni nedir?", opts: ["Gereksiz sözcük kullanımı", "Anlamca çelişen sözcükler", "Özne-yüklem uyumsuzluğu", "Mantık hatası"], ans: 0, exp: "'Şüphesiz' ve 'mutlaka' aynı kesinlik anlamını taşıdığı için biri gereksizdir." },
+  { id: 147, topic: "Anlatım Bozuklukları", len: "short", q: "'Kesinlikle yarın yağmur yağabilir.' cümlesindeki bozukluğun nedeni nedir?", opts: ["Anlamca çelişen sözcüklerin kullanımı", "Gereksiz sözcük kullanımı", "Tamlama yanlışlığı", "Ek yanlışlığı"], ans: 0, exp: "'Kesinlikle' (kesinlik) ve 'yağabilir' (olasılık) anlamca çelişmektedir." },
+  { id: 148, topic: "Anlatım Bozuklukları", len: "short", q: "'Bahçeye yeni fidanlar ektik.' cümlesindeki yanlışlık nasıl giderilir?", opts: ["'Ektik' yerine 'diktik' yazılarak", "'Yeni' sözcüğü çıkarılarak", "'Bahçeye' yerine 'tarlaya' yazılarak", "'Fidanlar' yerine 'tohumlar' yazılarak"], ans: 0, exp: "Tohum ekilir, fidan 'dikilir' (sözcüğün yanlış anlamda kullanımı)." },
+  { id: 149, topic: "Anlatım Bozuklukları", len: "short", q: "'İki kardeş arasında büyük ayrıcalıklar var.' cümlesinde hangi sözcük yanlış anlamda kullanılmıştır?", opts: ["Ayrıcalıklar (yerine 'ayrılıklar/farklılıklar' olmalı)", "Kardeş", "Arasında", "Büyük"], ans: 0, exp: "'Ayrıcalık' imtiyaz demektir; burada 'farklılık' anlamında kullanılmalıdır." },
+  { id: 150, topic: "Anlatım Bozuklukları", len: "short", q: "'Her insanın kendine özgü görüşleri vardır.' cümlesinde anlatım bozukluğu var mıdır?", opts: ["Yoktur, cümle doğrudur.", "Gereksiz sözcük vardır.", "Özne eksikliği vardır.", "Tamlama yanlışı vardır."], ans: 0, exp: "Cümle dil bilgisi ve anlam açısından tamamen doğrudur." },
+  { id: 151, topic: "Anlatım Bozuklukları", len: "short", q: "'Askeri ve devlet okulları sınav yapacak.' cümlesindeki bozukluğun nedeni nedir?", opts: ["Tamlama yanlışlığı", "Nesne eksikliği", "Çatı uyumsuzluğu", "Mantık hatası"], ans: 0, exp: "'Askeri okullar ve devlet okulları' şeklinde tamlanan ortaklığı düzeltilmelidir." },
+  { id: 152, topic: "Anlatım Bozuklukları", len: "short", q: "'Sen ve ben bu işi başarırım.' cümlesindeki bozukluğun nedeni nedir?", opts: ["Özne-yüklem kişi uyumsuzluğu", "Nesne eksikliği", "Gereksiz sözcük", "Çatı uyumsuzluğu"], ans: 0, exp: "'Sen ve ben = Biz' olduğundan yüklem 'başarırız' olmalıdır." },
+  { id: 153, topic: "Anlatım Bozuklukları", len: "short", q: "'Öğrenciler bahçede toplandılar.' cümlesinde anlatım bozukluğu var mıdır?", opts: ["Yoktur (insan dışı varlıklar çoğul özne olsaydı yüklem tekil olurdu)", "Özne-yüklem uyumsuzluğu vardır", "Gereksiz sözcük vardır", "Dolaylı tümleç eksikliği vardır"], ans: 0, exp: "Özne insan ve çoğul olduğunda yüklem tekil de çoğul da olabilir; cümle doğrudur." },
+  { id: 154, topic: "Anlatım Bozuklukları", len: "short", q: "'Kuşlar ağaçlarda ötüşüyorlar.' cümlesindeki bozukluğun nedeni nedir?", opts: ["Özne-yüklem tekillik-çoğulluk uyumsuzluğu", "Nesne eksikliği", "Tamlama yanlışı", "Sözcüğün yanlış yerde kullanımı"], ans: 0, exp: "İnsan dışındaki varlıklar çoğul özne olduğunda yüklem tekil olur: 'ötüşüyor'." },
+  { id: 155, topic: "Anlatım Bozuklukları", len: "short", q: "'Kitabı okuyup rafa kaldırıldı.' cümlesindeki bozukluğun nedeni nedir?", opts: ["Çatı uyumsuzluğu (etken-edilgen)", "Nesne eksikliği", "Sıralama hatası", "Ek yanlışlığı"], ans: 0, exp: "'Okuyup' (etken) ve 'kaldırıldı' (edilgen) çatı bakımından uyumsuzdur ('okunup rafa kaldırıldı' olmalı)." },
+
+  // --- EK HIZLI KARIŞIK PRATİKLER (156 - 205) ---
+  { id: 156, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı YANLIŞTIR?", opts: ["Yeryüzü", "Gökyüzü", "Denizaltı (araç)", "Sualtı (spor)"], ans: 3, exp: "'Su altı' ayrı yazılır." },
+  { id: 157, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı DOĞRUDUR?", opts: ["Kuşburnu (bitki)", "Deve kuşu", "Köpek balığı", "Hepsi doğru"], ans: 3, exp: "'Kuşburnu' anlam kaymasıyla bitişik; 'deve kuşu' ve 'köpek balığı' ayrı yazılır; hepsi doğrudur." },
+  { id: 158, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı YANLIŞTIR?", opts: ["Mademki", "Sanki", "Çünkü", "Bel ki"], ans: 3, exp: "'Belki' bitişik yazılır." },
+  { id: 159, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı DOĞRUDUR?", opts: ["Türk Dil Kurumu'na", "Türk Dil Kurumuna", "Türk Dil Kurumu'nda", "Türk Dil Kurumu'ndan"], ans: 1, exp: "Kurum ve kuruluş adlarına gelen ekler kesmeyle ayrılmaz." },
+  { id: 160, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı DOĞRUDUR?", opts: ["Resmi Gazete", "Resmî Gazete", "Resmi gazete", "Resmî gazete"], ans: 1, exp: "Gazetenin kendi adı 'Resmî Gazete'dir ve büyük yazılır." },
+  { id: 161, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Dün akşam 【biraz】 kitap okudum."", opts: ["Miktar Zarfı", "Belgisiz Sıfat", "Belgisiz Zamir", "Edat"], ans: 0, exp: "'Ne kadar okudum? Biraz.' Fiilin miktarını belirttiği için miktar zarfıdır." },
+  { id: 162, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Masada 【biraz】 peynir kalmıştı."", opts: ["Belgisiz Sıfat", "Miktar Zarfı", "Belgisiz Zamir", "İsim"], ans: 0, exp: "'Peynir' isminin önüne gelip miktarını belgisiz olarak belirttiği için belgisiz sıfattır." },
+  { id: 163, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Sana 【rağmen】 bu projeyi tamamladım."", opts: ["Edat", "Bağlaç", "Zarf", "Sıfat"], ans: 0, exp: "'-e rağmen' kalıbıyla karşıtlık ilgisi kuran EDATTIR." },
+  { id: 164, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"【Meğer】 bütün bunları o planlamış!"", opts: ["Bağlaç (Cümle başı bağlacı)", "Edat", "Zarf", "Zamir"], ans: 0, exp: "'Meğer' sözcüğü BAĞLAÇTIR." },
+  { id: 165, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"【Üstelik】 bize hiçbir haber bile vermemiş."", opts: ["Bağlaç", "Edat", "Zarf", "Sıfat"], ans: 0, exp: "'Üstelik' cümleleri/düşünceleri birbirine bağlayan BAĞLAÇTIR." },
+  { id: 166, topic: "Ses Bilgisi", len: "short", q: "'Kıvrım' kelimesinde hangi ses olayı vardır?", opts: ["Ünlü düşmesi", "Ünsüz yumuşaması", "Ünsüz türemesi", "Ünlü daralması"], ans: 0, exp: "'Kıvır-ım' -> 'ı' ünlüsü düşmüştür." },
+  { id: 167, topic: "Ses Bilgisi", len: "short", q: "'Sıyırık -> Sıyrık' kelimesindeki ses olayı nedir?", opts: ["Ünlü düşmesi", "Ünsüz düşmesi", "Ünlü türemesi", "Ünsüz benzeşmesi"], ans: 0, exp: "İkinci hecedeki 'ı' ünlüsü düşmüştür." },
+  { id: 168, topic: "Ses Bilgisi", len: "short", q: "'Küçücük' kelimesinde hangi ses olayı vardır?", opts: ["Ünsüz düşmesi", "Ünlü türemesi", "Ünsüz türemesi", "Ünlü daralması"], ans: 0, exp: "'Küçük + cük' -> 'k' ünsüzü düşmüştür." },
+  { id: 169, topic: "Ses Bilgisi", len: "short", q: "'Gencecik' kelimesinde hangi iki ses olayı vardır?", opts: ["Ünsüz yumuşaması ve ünlü türemesi", "Ünlü düşmesi ve benzeşme", "Ünsüz düşmesi ve yumuşama", "Sadece ünlü türemesi"], ans: 0, exp: "'Genç + cik' -> 'ç -> c' (ünsüz yumuşaması) ve araya 'e' girmesi (ünlü türemesi)." },
+  { id: 170, topic: "Ses Bilgisi", len: "short", q: "'Zannetmek' kelimesinde hangi ses olayı vardır?", opts: ["Ünsüz türemesi", "Ünlü düşmesi", "Ünsüz benzeşmesi", "Ünsüz yumuşaması"], ans: 0, exp: "'Zan + etmek' -> 'n' ünsüzü türemiştir." },
+  { id: 171, topic: "Sözcükte Yapı", len: "short", q: "'Gözlükçüler' kelimesinde kaç tane yapım eki vardır?", opts: ["1", "2", "3", "0"], ans: 1, exp: "Göz (kök) + lük (1. yapım eki) + çü (2. yapım eki) + ler (çekim eki) = 2 yapım eki." },
+  { id: 172, topic: "Sözcükte Yapı", len: "short", q: "'Evimizdeki' kelimesinde hangi yapım eki vardır?", opts: ["Sıfat yapan -ki", "Çoğul eki", "İyelik eki", "Bulunma hal eki"], ans: 0, exp: "Türkçede '-ki' (sıfat yapan) eklendiği sözcüğü türemiş yapar, yani yapım ekidir." },
+  { id: 173, topic: "Sözcükte Yapı", len: "short", q: "Hangi sözcük KÖKÜ BAKIMINDAN diğerlerinden farklıdır?", opts: ["Sevgi", "Bilgi", "Görgü", "Evli"], ans: 3, exp: "'Ev' isim köküdür; sev-, bil-, gör- fiil kökleridir." },
+  { id: 174, topic: "Sözcükte Yapı", len: "short", q: "Hangi birleşik isim SES DÜŞMESİ yoluyla oluşmuştur?", opts: ["Cumartesi", "Hanımeli", "Aslanağzı", "Gecekondu"], ans: 0, exp: "'Cuma + ertesi' -> 'e' ünlüsü düşerek 'Cumartesi' olmuştur." },
+  { id: 175, topic: "Sözcükte Yapı", len: "short", q: "Hangi birleşik isim TÜR KAYMASI yoluyla oluşmuştur?", opts: ["İmambayıldı", "Kahvaltı", "Pazartesi", "Kaynana"], ans: 0, exp: "'İmam' (isim) + 'bayıldı' (çekimli fiil) birleşerek bir yemek adı (isim) olmuştur." },
+  { id: 176, topic: "Fiilimsiler & Çatı", len: "short", q: "Hangi cümlede SIFAT-FİİL kalıplaşarak kalıcı isim olmuştur?", opts: ["Dolmuş durağında seni bekliyorum.", "Dolmuş bardakları masadan topladı.", "Yarın dolmuş olabilir.", "Sular çoktan dolmuş."], ans: 0, exp: "'Dolmuş' bir toplu taşıma aracının kalıcı adı olmuştur." },
+  { id: 177, topic: "Fiilimsiler & Çatı", len: "short", q: "Hangi cümlede İSİM-FİİL yoktur?", opts: ["Çalışmak başarının anahtarıdır.", "Gülüşü çok içtendi.", "Yarın pikniğe gitmeyi planlıyoruz.", "Elindeki çakmak bozulmuş."], ans: 3, exp: "'Çakmak' artık bir nesnenin kalıcı adıdır, fiilimsi özelliğini kaybetmiştir." },
+  { id: 178, topic: "Fiilimsiler & Çatı", len: "short", q: "Hangi cümlede ZARF-FİİL yoktur?", opts: ["Gülerek içeri girdi.", "Koşa koşa yanımıza geldi.", "Ders çalışıp uyudu.", "Sabah erkenden uyandı."], ans: 3, exp: "'Erkenden' zarftır ama fiilimsi eki almamıştır." },
+  { id: 179, topic: "Cümlenin Ögeleri & Türleri", len: "short", q: "'İnsan, düşünen bir varlıktır.' cümlesinin öge dizilişi nasıldır?", opts: ["Özne - Yüklem", "Özne - Nesne - Yüklem", "Özne - Zarf Tamlayıcısı - Yüklem", "Dolaylı Tümleç - Yüklem"], ans: 0, exp: "'Düşünen bir varlıktır' sıfat tamlamasıdır ve bölünemez, tamamı yüklemdir. 'İnsan' öznedir." },
+  { id: 180, topic: "Cümlenin Ögeleri & Türleri", len: "short", q: "Hangi cümlede GİZLİ ÖZNE vardır?", opts: ["Yarın sabah erkenden yola çıkacağız.", "Kuşlar gökyüzünde süzülüyor.", "Annem mutfakta yemek yapıyor.", "Yağmur sabaha kadar yağdı."], ans: 0, exp: "'Kim çıkacak? Biz' (cümlede açıkça yazılmadığı için gizli öznedir)." },
+  { id: 181, topic: "Cümlenin Ögeleri & Türleri", len: "short", q: "Hangi cümle İÇ İÇE BİRLEŞİK cümledir?", opts: ["Öğretmenimiz, 'Yarın sınav var.' dedi.", "Sınav yaklaşınca çok çalıştı.", "Eve geldi ve uyudu.", "Yağmur yağarsa gitmeyiz."], ans: 0, exp: "Başka bir cümlenin ('Yarın sınav var') temel cümlenin içinde nesne olarak yer aldığı cümle iç içe birleşiktir." },
+  { id: 182, topic: "Cümlenin Ögeleri & Türleri", len: "short", q: "Hangi cümle ŞARTLI BİRLEŞİK cümledir?", opts: ["Planlı çalışırsan hedefine ulaşırsın.", "Planlı çalışıp hedefine ulaştı.", "Hedefine ulaşmak için planlı çalıştı.", "Planlı çalıştı ve kazandı."], ans: 0, exp: "Yan cümlesi '-se/-sa' şart ekiyle kurulan cümledir." },
+  { id: 183, topic: "Noktalama İşaretleri", len: "short", q: "Hangi cümlede KISA ÇİZGİ ara sözün başında ve sonunda kullanılmıştır?", opts: ["Çanakkale'yi -doğup büyüdüğüm şehri- çok özledim.", "1923-2026 yılları arası", "Türk-Alman ilişkileri", "gel-mek"], ans: 0, exp: "Ara sözlerin başında ve sonunda iki virgül veya iki kısa çizgi kullanılır." },
+  { id: 184, topic: "Noktalama İşaretleri", len: "short", q: "Tarihlerin yazılışında ay adları yazıyla yazıldığında araya nokta konur mu?", opts: ["Hayır, 29 Ekim 1923 şeklinde yazılır.", "Evet, 29.Ekim.1923 yazılır.", "Sadece yıl önüne konur.", "İsteğe bağlıdır."], ans: 0, exp: "Ay adları yazıyla yazıldığında araya nokta veya eğik çizgi konmaz." },
+  { id: 185, topic: "Noktalama İşaretleri", len: "short", q: "Sayılara getirilen ekleri ayırmak için hangi işaret kullanılır?", opts: ["Kesme işareti (')", "Kısa çizgi (-)", "Nokta (.)", "İki nokta (:)"], ans: 0, exp: "Örnek: 1985'te, 8'inci, 2'nci." },
+  { id: 186, topic: "Anlatım Bozuklukları", len: "short", q: "'Yaklaşık beş yıl kadar burada yaşadık.' cümlesindeki bozukluğun nedeni nedir?", opts: ["Gereksiz sözcük kullanımı", "Özne eksikliği", "Tamlama yanlışlığı", "Mantık hatası"], ans: 0, exp: "'Yaklaşık' ve 'kadar' aynı yaklaşıklık anlamını verdiği için biri gereksizdir." },
+  { id: 187, topic: "Anlatım Bozuklukları", len: "short", q: "'Bu yemek çok tuzlu olmuş, yiyemedim.' cümlesinde anlatım bozukluğu var mıdır?", opts: ["Yoktur, cümle doğrudur.", "Gereksiz sözcük vardır.", "Çatı uyumsuzluğu vardır.", "Sözcüğün yanlış yerde kullanımı vardır."], ans: 0, exp: "Cümle tamamen doğrudur." },
+  { id: 188, topic: "Anlatım Bozuklukları", len: "short", q: "'İlk tanıştığımız günü hiç unutmuyorum.' cümlesindeki bozukluk nasıl giderilir?", opts: ["'İlk' sözcüğü çıkarılarak", "'Günü' yerine 'zamanı' yazılarak", "'Hiç' sözcüğü çıkarılarak", "'Tanıştığımız' yerine 'görüştüğümüz' yazılarak"], ans: 0, exp: "Tanışma eylemi zaten ilk kez gerçekleşir; 'ilk' sözcüğü gereksizdir." },
+  { id: 189, topic: "Anlatım Bozuklukları", len: "short", q: "'Sana olan sevgim ve saygım sonsuzdur.' cümlesinde anlatım bozukluğu var mıdır?", opts: ["Yoktur, cümle doğrudur.", "Tamlama yanlışlığı vardır.", "Nesne eksikliği vardır.", "Özne-yüklem uyumsuzluğu vardır."], ans: 0, exp: "Cümle tamamen doğrudur." },
+  { id: 190, topic: "Anlatım Bozuklukları", len: "short", q: "'Bana yardım ederek işimi kolaylaştırdı.' cümlesinde anlatım bozukluğu var mıdır?", opts: ["Yoktur, cümle doğrudur.", "Zarf eksikliği vardır.", "Nesne eksikliği vardır.", "Çatı uyumsuzluğu vardır."], ans: 0, exp: "Cümle tamamen doğrudur." },
+  { id: 191, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı DOĞRUDUR?", opts: ["Karmakarışık", "Karma karışık", "Karmakarşık", "Karmaşık"], ans: 0, exp: "Pekiştirmeli sözcükler bitişik yazılır: 'karmakarışık'." },
+  { id: 192, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı YANLIŞTIR?", opts: ["Güpegündüz", "Sırılsıklam", "Paramparça", "Apa çik"], ans: 3, exp: "'Apaçık' bitişik yazılır." },
+  { id: 193, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı DOĞRUDUR?", opts: ["Antrenör", "Antröner", "Antrenor", "Antronör"], ans: 0, exp: "Doğru yazım 'antrenör'dür." },
+  { id: 194, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı YANLIŞTIR?", opts: ["Komiser", "Komser", "Kontrat", "Konservatuvar"], ans: 1, exp: "Doğru yazım 'komiser'dir." },
+  { id: 195, topic: "Yazım Kuralları", len: "short", q: "Hangisinin yazımı DOĞRUDUR?", opts: ["Laboratuvar", "Labaratuvar", "Laboratuar", "Labaratuar"], ans: 0, exp: "Doğru yazım 'laboratuvar'dır." },
+  { id: 196, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Sabahları 【mutlaka】 bir bardak su içerim."", opts: ["Kesinlik Zarfı", "Niteleme Sıfatı", "Edat", "Bağlaç"], ans: 0, exp: "'Mutlaka, elbette, kesinlikle, asla' gibi sözcükler KESİNLİK ZARFIDIR." },
+  { id: 197, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"【Belki】 yarın akşam bize uğrar."", opts: ["Olasılık (İhtimal) Zarfı", "Bağlaç", "Edat", "Sıfat"], ans: 0, exp: "'Belki, galiba, sanırım' gibi fiili olasılık yönünden belirten sözcükler OLASILIK ZARFIDIR." },
+  { id: 198, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"【Keşke】 bu kitabı daha önce okusaydım."", opts: ["Dilek Zarfı", "Bağlaç", "Edat", "Zamir"], ans: 0, exp: "Fiile dilek/pişmanlık anlamı katan 'keşke' DİLEK ZARFIDIR." },
+  { id: 199, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"【İşte】 aradığım kitap tam olarak buydu!"", opts: ["İşaret (Gösterme) Zarfı", "Bağlaç", "Edat", "İşaret Zamiri"], ans: 0, exp: "'İşte' sözcüğü Türkçede GÖSTERME ZARFI olarak kabul edilir." },
+  { id: 200, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"【Yine】 aynı hatayı tekrarlamışsın."", opts: ["Tekrarlama Zarfı", "Bağlaç", "Edat", "Sıfat"], ans: 0, exp: "'Yine, tekrar, gene' sözcükleri fiilin tekrarlandığını bildiren TEKRARLAMA ZARFIDIR." },
+  { id: 201, topic: "Sözcük Türleri", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"【Kimi】 insanlar kalabalık ortamlardan hoşlanmaz."", opts: ["Belgisiz Sıfat", "Belgisiz Zamir", "Soru Sıfatı", "Soru Zamiri"], ans: 0, exp: "'İnsanlar' isminin önüne gelip belgisizlik bildirdiği için BELGİSİZ SIFATTIR." },
+  { id: 202, topic: "Sözcük Türleri", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"【Kimi】 kitap okur, 【kimi】 müzik dinler."", opts: ["Belgisiz Zamir", "Belgisiz Sıfat", "Soru Zamiri", "Zarf"], ans: 0, exp: "İsimlerin yerini belgisizlik yoluyla tuttuğu için BELGİSİZ ZAMİRDİR." },
+  { id: 203, topic: "Sözcük Türleri", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"【Bütün】 gece sabaha kadar ders çalıştı."", opts: ["Belgisiz Sıfat", "Zarf", "Zamir", "Edat"], ans: 0, exp: "'Gece' isminin önüne geldiği için BELGİSİZ SIFATTIR." },
+  { id: 204, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Ders çalışıyor 【gibi】 görünüp oyun oynuyordu."", opts: ["Edat", "Bağlaç", "Zarf", "Sıfat"], ans: 0, exp: "'Gibi' her zaman EDATTIR (cümlede edat öbeği oluşturup zarf görevinde kullanılabilir ama sözcük türü edattır)." },
+  { id: 205, topic: "Zarf - Bağlaç - Edat", len: "drill", q: "Cümledeki işaretli sözcüğün türü nedir?
+
+"Onunla konuşmadım 【çünkü】 çok meşguldü."", opts: ["Bağlaç", "Edat", "Zarf", "Zamir"], ans: 0, exp: "Neden-sonuç ilgisiyle iki cümleyi bağlayan 'çünkü' BAĞLAÇTIR." },
+
+  // =========================================================================
+  // BÖLÜM 4: UZUN / ÖSYM PARAGRAF TARZI SORULAR (206 - 215)
+  // =========================================================================
+  { id: 206, topic: "Yazım Kuralları", len: "long", q: "(I) Geçen hafta sonu Çanakkale'deki Troya Müzesi'ni ziyaret ettik. (II) Rehberimiz, antik kentin tarihini anlatırken hiçbir ayrıntıyı göz ardı etmedi. (III) Özellikle Helenistik Dönem'e ait eserler hepimizi çok etkiledi. (IV) Müze çıkışında aldığımız broşürde bir çok yeni bilgi yer alıyordu. (V) Akşama doğru sahilde yürüyüş yaparak günü tamamladık.
+
+Bu parçada numaralanmış cümlelerin hangisinde yazım yanlışı vardır?", opts: ["I", "II", "III", "IV"], ans: 3, exp: "IV. cümledeki 'bir çok' belgisiz sıfatı kalıplaşmış olarak bitişik yazılır: 'birçok'." },
+  { id: 207, topic: "Zarf - Bağlaç - Edat", len: "long", q: "(I) Dün akşam arkadaşlarla sahilde uzun uzun sohbet ettik. (II) Hava soğumaya başlayınca içeri geçip sıcak birer çay içtik. (III) Benim için dostluk, her şeyden önce güven demektir. (IV) Ancak bazı insanlar bu değeri ne yazık ki kolayca harcıyor. (V) Yine de umudumuzu kaybetmeden doğru insanlarla yürümeye devam etmeliyiz.
+
+Bu parçadaki numaralanmış cümlelerle ilgili aşağıdakilerden hangisi YANLIŞTIR?", opts: ["I. cümlede durum zarfı vardır.", "II. cümlede yer-yön zarfı kullanılmıştır.", "III. cümlede edat vardır.", "IV. cümlede edat kullanılmıştır."], ans: 3, exp: "IV. cümledeki 'Ancak' sözcüğü 'ama, fakat' anlamında iki cümleyi bağladığı için edat değil, BAĞLAÇTIR." },
+  { id: 208, topic: "Ses Bilgisi", len: "long", q: "Gönlümün derinliklerinde sakladığım umutlar, baharın gelişiyle yeniden filizleniyor. Geçmişin hüznünü bir kenara bırakıp geleceğe umutla bakıyorum.
+
+Bu parçada aşağıdaki ses olaylarından hangisi YOKTUR?", opts: ["Ünlü düşmesi", "Ünsüz yumuşaması", "Ünlü daralması", "Ünsüz türemesi"], ans: 3, exp: "Gönlümün (ünlü düşmesi: gönül), sakladığım (yumuşama: k->ğ), filizleniyor (ünlü daralması: filizlene- -> filizleni-). Parçada ünsüz türemesi yoktur." },
+  { id: 209, topic: "Sözcük Türleri", len: "long", q: "(I) Şu dar sokakların her köşesinde çocukluğumdan bir iz saklıdır. (II) Onları hatırladıkça içimi tatlı bir hüzün kaplar. (III) Bazı anılar zaman geçse de tazeliğini hiç kaybetmez. (IV) İşte bu yüzden eski mahallemi sık sık ziyaret ederim.
+
+Bu parçada numaralanmış cümlelerle ilgili hangisi YANLIŞTIR?", opts: ["I. cümlede işaret sıfatı vardır.", "II. cümlede işaret zamiri kullanılmıştır.", "III. cümlede belgisiz zamir vardır.", "IV. cümlede niteleme sıfatı vardır."], ans: 2, exp: "III. cümlede 'Bazı anılar' ifadesinde 'bazı' kelimesi ismin önüne geldiği için belgisiz zamir değil, BELGİSİZ SIFATTIR." },
+  { id: 210, topic: "Cümlenin Ögeleri & Türleri", len: "long", q: "(I) Sabahın erken saatlerinde uyanıp pencereyi açtım. (II) Dışarıda insanın içini ferahlatan tertemiz bir deniz havası vardı. (III) Kahvaltımı yaptıktan sonra masamın başına geçtim ve notlarımı düzenledim. (IV) Başarıya giden yol, planlı çalışmaktan geçer.
+
+Bu parçadaki numaralanmış cümlelerle ilgili aşağıdakilerden hangisi YANLIŞTIR?", opts: ["I. cümle girişik birleşik cümledir.", "II. cümle kurallı bir isim cümlesidir.", "III. cümle bağlı cümledir.", "IV. cümle eksiltili cümledir."], ans: 3, exp: "IV. cümlenin yüklemi ('geçer') vardır; bu nedenle eksiltili değil, kurallı bir fiil cümlesidir." },
+  { id: 211, topic: "Noktalama İşaretleri", len: "long", q: "Türk edebiyatının en önemli romancılarından biri olan Peyami Safa(I) psikolojik tahlillerdeki başarısıyla tanınır(II) Dokuzuncu Hariciye Koğuşu(III) Fatih-Harbiye ve Sözde Kızlar gibi eserleriyle okurlarını derinden etkilemiştir(IV)
+
+Bu parçada numaralanmış yerlere sırasıyla hangi noktalama işaretleri getirilmelidir?", opts: ["(;) (.) (,) (.)", "(,) (.) (,) (.)", "(,) (;) (,) (.)", "(;) (:) (,) (...)"], ans: 0, exp: "Özneden sonra eş görevli eser adları sıralandığında karışıklığı önlemek için özneye noktalı virgül (;) konur; I. cümle bittiği için (.), eser adları arasına (,) ve cümle sonuna (.) gelir." },
+  { id: 212, topic: "Sözcükte Yapı", len: "long", q: "(I) Bilim insanları, yeni geliştirilen yapay zekâ modellerinin tıbbi görüntülemede çığır açtığını belirtiyor. (II) Özellikle erken teşhis aşamasında bu sistemler doktorlara büyük kolaylık sağlıyor. (III) Verilerin doğru işlenmesi, tanı doğruluğunu doğrudan etkiliyor.
+
+Bu parçadaki sözcüklerle ilgili hangisi YANLIŞTIR?", opts: ["'görüntüleme' sözcüğü gövdeden türemiştir.", "'kolaylık' sözcüğü isimden isim yapım eki almıştır.", "'işlenmesi' sözcüğü hem yapım hem çekim eki almıştır.", "'doğruluğunu' sözcüğü basit yapılıdır."], ans: 3, exp: "'Doğru-luk-u-n-u' sözcüğü '-luk' yapım ekini aldığı için basit değil, TÜREMİŞ yapılıdır." },
+  { id: 213, topic: "Fiilimsiler & Çatı", len: "long", q: "(I) Akşamüstü sahilde yürürken eski bir arkadaşıma rastladım. (II) Yıllardır görüşmediğimiz için ayaküstü uzun bir sohbete daldık. (III) Onunla konuşmak bana gençlik yıllarımı yeniden hatırlattı. (IV) Ayrılırken en kısa zamanda tekrar buluşmaya söz verdik.
+
+Bu parçadaki numaralanmış cümlelerin hangisinde İSİM-FİİL vardır?", opts: ["I ve II", "II ve III", "III ve IV", "I ve IV"], ans: 2, exp: "III. cümlede 'konuşmak' (-mak), IV. cümlede 'buluşmaya' (-ma) isim-fiildir." },
+  { id: 214, topic: "Anlatım Bozuklukları", len: "long", q: "(I) Genç yazar, son romanında toplumsal sorunlara gerçekçi bir bakış açısıyla yaklaşmış. (II) Karakterlerin ruhsal çözümlemelerini oldukça başarılı bir şekilde okura aktarmış. (III) Ancak eserin son bölümlerindeki gereksiz ayrıntılar romanın akıcılığını bozuyor ve okuru sıkıyordu. (IV) Yine de bu eser, yılın en çok okunan kitapları arasına girmeyi başardı.
+
+Bu parçadaki numaralanmış cümlelerin hangisinde anlatım bozukluğu vardır?", opts: ["I", "II", "III", "IV"], ans: 2, exp: "III. cümlede kip/zaman uyumsuzluğu vardır: 'bozuyor (şimdiki zaman)' ve 'sıkıyordu (şimdiki zamanın hikâyesi)' bir arada kullanılmıştır." },
+  { id: 215, topic: "Yazım Kuralları", len: "long", q: "(I) 19 Mayıs 1919'da Samsun'a çıkan Mustafa Kemal Paşa, Millî Mücadele'nin ilk adımını attı. (II) Bu tarihi olay, Türk milletinin bağımsızlık iradesini tüm dünyaya ilan etti. (III) Her yıl bu anlamlı gün, ülkemizin dört bir yanında coşkuyla kutlanır. (IV) Gençlik ve Spor Bayramı, gençlerimize duyulan güvenin en somut göstergesidir.
+
+Bu parçada numaralanmış cümlelerin hangisinde bir yazım yanlışı vardır?", opts: ["I", "II", "III", "IV"], ans: 1, exp: "II. cümledeki 'tarihi olay' tamlamasında 'tarihî' kelimesi nispet î'si (düzeltme işareti) ile yazılmalıdır." }
+];
+
+// 60 Adet Bilgi Kartı Havuzu
+const FLASHCARDS = [
+  { topic: "Yazım Kuralları", front: "TDK Güncel: 'Unvan' mı 'Ünvan' mı?", back: "DOĞRUSU: unvan
+TDK güncel sözlüğünde 'ünvan' yazımı tamamen kaldırılmıştır; yalnızca 'unvan' doğrudur." },
+  { topic: "Yazım Kuralları", front: "TDK Güncel: 'Çiğ börek' ve 'Yeşilzeytin'", back: "• çiğ börek -> AYRI yazılır.
+• yeşilzeytin / siyahzeytin -> BİTİŞİK yazılır." },
+  { topic: "Yazım Kuralları", front: "TDK Güncel: 'Doğalgaz', 'Kayyum', 'Boy pos', 'Hasır altı'", back: "• doğalgaz -> BİTİŞİK
+• kayyum -> Çift 'y' ile
+• boy pos -> AYRI
+• hasır altı -> AYRI" },
+  { topic: "Yazım Kuralları", front: "Bitişik yazılan 'ki' bağlaçları (Kodlama)", back: "SOnBAHÇeMi:
+Sanki, Oysaki, Mademki, Belki, Halbuki, Çünkü, Meğerki, İllaki.
+Bunların dışındaki tüm bağlaç 'ki'ler ayrı yazılır." },
+  { topic: "Yazım Kuralları", front: "Kurum ve kuruluş adlarına gelen ekler kesmeyle ayrılır mı?", back: "HAYIR, AYRILMAZ.
+Örnek: Türk Dil Kurumuna, Türkiye Büyük Millet Meclisine.
+(Tek istisna: Avrupa Birliği'ne)" },
+  { topic: "Yazım Kuralları", front: "'Alt, üst, üzeri' kelimeleri ne zaman bitişik yazılır?", back: "Somut olarak yer bildirmiyorsa BİTİŞİK: bilinçaltı, olağanüstü, akşamüstü, ayaküstü, suçüstü.
+Somut yer bildiriyorsa AYRI: su altı, deri altı, yer altı." },
+  { topic: "Yazım Kuralları", front: "Kısaltmalara gelen ekler nasıl yazılır?", back: "• Büyük harfli kısaltmalarda SON HARFİN okunuşuna göre: TDK'nin, THY'den, TÜBİTAK'a.
+• Küçük harfli kısaltmalarda KELİMENİN okunuşuna göre: kg'den, cm'yi, yy.ın." },
+  { topic: "Yazım Kuralları", front: "Üleştirme sayıları rakamla yazılır mı?", back: "HAYIR, ASLA RAKAMLA YAZILMAZ.
+Yanlış: 2'şer, 5'er
+Doğru: ikişer, beşer" },
+  { topic: "Yazım Kuralları", front: "En çok karıştırılan 6 kelime (Doğru Yazımlar)", back: "• orijinal (i var)
+• sürpriz (iki r)
+• kılavuz (ı var)
+• tıraş (ı var)
+• doküman (o ve ü)
+• inisiyatif (i var)" },
+  { topic: "Yazım Kuralları", front: "'Ön' ve 'Baş' sözcükleriyle kurulan birleşik kelimeler", back: "• ön söz, ön yargı -> AYRI
+• öngörü, önsezi -> BİTİŞİK
+• başrol, başhekim, başköşe, başöğretmen -> BİTİŞİK" },
+  { topic: "Yazım Kuralları", front: "Yön adlarının yazım kuralı nedir?", back: "• Özel isimden ÖNCE gelirse BÜYÜK: Doğu Anadolu, Batı Karadeniz.
+• Özel isimden SONRA gelirse KÜÇÜK: Anadolu'nun doğusu.
+• Medeniyet/kültür anlamındaysa BÜYÜK: Batı medeniyeti." },
+  { topic: "Yazım Kuralları", front: "Gök cisimleri (Dünya, Güneş, Ay) ne zaman büyük yazılır?", back: "Coğrafya ve gök bilimi terimi olarak kullanıldıklarında BÜYÜK yazılır ve kesmeyle ayrılır: 'Dünya'nın uydusu Ay'dır.'
+Günlük/mecaz kullanımda KÜÇÜK: 'Sen benim dünyamsın.'" },
+  { topic: "Zarf - Bağlaç - Edat", front: "'Yalnız' kelimesinin 4 farklı görevi!", back: "1. Sadece anlamındaysa -> EDAT (Yalnız sen gel.)
+2. Ama/fakat anlamındaysa -> BAĞLAÇ (Gelirim yalnız erken dönerim.)
+3. Fiili niteliyorsa -> ZARF (Yalnız yaşıyor.)
+4. İsmi niteliyorsa -> SIFAT (Yalnız taş duvar olmaz.)" },
+  { id: 14, topic: "Zarf - Bağlaç - Edat", front: "'Ancak' kelimesi ne zaman EDAT, ne zaman BAĞLAÇ olur?", back: "• Yerine 'SADECE' geliyorsa -> EDAT (Bu işi ancak sen yaparsın.)
+• Yerine 'AMA, FAKAT' geliyorsa -> BAĞLAÇ (Koştu ancak yetişemedi.)" },
+  { topic: "Zarf - Bağlaç - Edat", front: "'İle' ne zaman EDAT, ne zaman BAĞLAÇ olur?", back: "• Yerine 'VE' gelebiliyorsa -> BAĞLAÇ (Annesi ile babası geldi.)
+• Yerine 'VE' gelemiyorsa -> EDAT (Okula otobüsle gitti.)" },
+  { topic: "Zarf - Bağlaç - Edat", front: "'Doğru' kelimesinin 3 farklı görevi!", back: "1. '-e doğru' kalıbındaysa -> EDAT (Sabaha doğru uyuduk.)
+2. Fiili niteliyorsa -> ZARF (Soruyu doğru çözdü.)
+3. İsmi niteliyorsa -> SIFAT (Doğru söz.)" },
+  { topic: "Zarf - Bağlaç - Edat", front: "Yer-Yön Zarflarının altın kuralı nedir?", back: "İçeri, dışarı, ileri, geri, aşağı, yukarı, öte, beri kelimeleri EK ALMADAN fiili nitelerse zarftır.
+Ek alırlarsa ('içeriye', 'dışarısı') İSİM olurlar!" },
+  { topic: "Zarf - Bağlaç - Edat", front: "Derecelendirme (Üstünlük) Zarfları hangileridir?", back: "'en, daha, çok, pek, oldukça, fazla' sözcükleri bir sıfatın veya başka bir zarfın önüne gelirse derecelendirme zarfı olur.
+Örnek: 'en güzel ev', 'çok hızlı koştu'." },
+  { topic: "Zarf - Bağlaç - Edat", front: "'Çok' kelimesi ne zaman ZARF, ne zaman SIFAT olur?", back: "• Fiilin veya sıfatın önündeyse -> ZARF (Çok çalıştı / Çok güzel ev)
+• İsmin önündeyse -> BELGİSİZ SIFAT (Çok soru çözdü)" },
+  { topic: "Zarf - Bağlaç - Edat", front: "Sadece EDAT olarak kullanılan başlıca sözcükler", back: "gibi, için, kadar, göre, rağmen, dolayı, ötürü, sanki (bağlaç/edat), mi (soru edatı), -e karşı, -den önce, -den sonra, -e dek." },
+  { topic: "Zarf - Bağlaç - Edat", front: "Sadece BAĞLAÇ olarak kullanılan başlıca sözcükler", back: "ve, veya, ya da, ama, fakat, lakin, oysa, oysaki, halbuki, çünkü, mademki, meğer, üstelik, bile, dahi, ki, de/da." },
+  { topic: "Zarf - Bağlaç - Edat", front: "'Nasıl' ve 'Ne' soru sözcükleri ne zaman ZARF olur?", back: "• Fiile yönelip yapılış şeklini soruyorsa -> 'Nasıl başardın?' (Soru Zarfı)
+• 'Neden, niçin' anlamındaysa -> 'Bana ne bakıyorsun?' (Soru Zarfı)" },
+  { topic: "Sözcük Türleri", front: "'O' ve 'Onlar' kelimeleri ne zaman KİŞİ, ne zaman İŞARET zamiridir?", back: "• İnsanın yerini tutuyorsa -> KİŞİ ZAMİRİ (O, dün okula gelmedi.)
+• İnsan dışı varlığın yerini tutuyorsa -> İŞARET ZAMİRİ (Onları masaya bırak.)" },
+  { topic: "Sözcük Türleri", front: "İlgi Zamiri (-ki) ile Sıfat Yapan (-ki) farkı", back: "• Sıfat yapan -ki genellikle '-deki / -taki' şeklindedir ve ismi niteler: 'Masadaki kitap'.
+• İlgi zamiri -ki tamlayan ekinden (-ın/-in) sonra gelir ve düşen ismin yerini tutar: 'Seninki (senin kalemin) kırılmış.'" },
+  { topic: "Sözcük Türleri", front: "Adlaşmış Sıfat nasıl anlaşılır?", back: "Niteleme sıfatının önündeki isim düşer ve sıfat ismin görevini/ekini üstlenir.
+Örnek: 'İhtiyar (adam) yavaşça yürüdü.' / 'Gençler (genç insanlar) geleceğimizdir.'" },
+  { topic: "Sözcük Türleri", front: "Kurallı Birleşik Sıfat nasıl yapılır?", back: "1. Sıfat tamlamasına '-lı / -sız' getirilir: 'kırmızı başlıklı kız', 'beş parasız adam'.
+2. Sıfat ile isim yer değiştirip isme iyelik eki getirilir: 'başı açık çocuk', 'salonu geniş ev'." },
+  { topic: "Ses Bilgisi", front: "Ünlü Daralması sadece '-yor' ile mi olur?", back: "Hayır! 'demek' ve 'yemek' fiillerinde kaynaştırma 'y' sesiyle de daralma olur:
+de-y-ecek -> diyecek
+ye-y-en -> yiyen
+niye (ne + y + e)" },
+  { topic: "Ses Bilgisi", front: "Ünsüz Türemesi ile Çift Ünsüz farkı", back: "• 'Hissetti' (his + etti) -> 's' türemiştir (Ünsüz türemesi).
+• 'Sessiz' (ses + siz) -> Türeme YOKTUR, kök ve ek yan yana gelmiştir." },
+  { topic: "Ses Bilgisi", front: "Hem Ünlü Düşmesi hem Ünsüz Yumuşaması olan kelimeler", back: "• kayıp + oldu -> kayboldu
+• sabır + etti -> sabretti
+• seyir + etti -> seyretti
+• kahve + altı -> kahvaltı (sadece düşme)" },
+  { topic: "Ses Bilgisi", front: "Ünsüz Düşmesi görülen en meşhur kelimeler", back: "• küçük + cük -> küçücük
+• ufak + cık -> ufacık
+• sıcak + cık -> sıcacık
+• yüksek + l -> yükselmek
+• alçak + l -> alçalmak
+• ast + teğmen -> asteğmen" },
+  { topic: "Sözcükte Yapı", front: "İyelik Eki (-ı/-i) ile Belirtme Hal Eki (-ı/-i) nasıl ayırt edilir?", back: "Kelimenin başına 'ONUN' getirin:
+• Anlamlı oluyorsa -> İYELİK EKİ (Evi çok genişmiş -> Onun evi)
+• Anlamsız oluyorsa -> BELİRTME HAL EKİ (Evi dün boyadık -> Onun evi dün boyadık X)" },
+  { topic: "Sözcükte Yapı", front: "Gövdeden Türemiş Sözcük nedir?", back: "Kök + Yapım Eki = Gövde.
+Gövde + Yapım Eki = Gövdeden türemiş sözcük (En az 2 yapım eki almış sözcük).
+Örnek: göz - lük - çü, sev - gi - li, yol - cu - luk." },
+  { topic: "Sözcükte Yapı", front: "Sesteş Kök ile Ortak Kök farkı", back: "• Sesteş Kök: Yazılış aynı, anlam tamamen ilgisiz (gül: çiçek / gülmek).
+• Ortak Kök: Hem isim hem fiil olur, aralarında anlam bağı vardır (boya / boyamak, eski / eskimek)." },
+  { topic: "Fiilimsiler & Çatı", front: "Hangi cümlelerde ÇATI özelliği aranmaz?", back: "Yüklemi İSİM veya İSİM SOYLU sözcük (zamir, edat, fiilimsi vb.) olan cümlelerde çatı aranmaz." },
+  { topic: "Fiilimsiler & Çatı", front: "Edilgen ile Dönüşlü Çatı nasıl ayırt edilir?", back: "İkisi de '-l' veya '-n' eki alır:
+• İşi yapan belli değilse (başkası tarafından) -> EDİLGEN (Sokaklar temizlendi.)
+• İşi yapan gerçek özneyse ve işten kendi etkileniyorsa -> DÖNÜŞLÜ (Çocuk yıkandı / tarandı.)" },
+  { topic: "Fiilimsiler & Çatı", front: "Oldurgan ile Ettirgen Çatı farkı", back: "• Oldurgan: Geçişsiz fiil ek alarak geçişli olur (uyu-t-tu, piş-ir-di).
+• Ettirgen: Zaten geçişli olan fiilin geçişlilik derecesi artırılır (oku-t-tu, yaz-dır-dı)." },
+  { topic: "Cümlenin Ögeleri & Türleri", front: "Cümlenin ögeleri bulunurken hangi yapılar BÖLÜNMEZ?", back: "1. İsim ve sıfat tamlamaları
+2. Deyimler ve birleşik fiiller
+3. Edat öbekleri ve fiilimsi grupları" },
+  { topic: "Cümlenin Ögeleri & Türleri", front: "Cümlede VURGU nerededir?", back: "• Fiil cümlesinde: Yüklemden HEMEN ÖNCEKİ ögede.
+• İsim cümlesinde: YÜKLEMİN kendisinde.
+• 'mi' soru edatı varsa: 'mi'den HEMEN ÖNCEKİ ögede." },
+  { topic: "Noktalama İşaretleri", front: "Noktalı Virgül (;) nerelerde kullanılır?", back: "1. Virgüllerle ayrılmış tür/takımları ayırmada
+2. Ögeleri arasında virgül bulunan sıralı cümleleri ayırmada
+3. İkiden fazla eş değer ögesi arasında virgül bulunan cümlelerde özneden sonra" },
+  { topic: "Noktalama İşaretleri", front: "Kesme İşareti (') NE ZAMAN KONMAZ?", back: "1. Kurum ve kuruluş adlarına gelen eklerde (TDK'ye, TBMM'ye)
+2. Özel isme gelen yapım eklerinde ve sonrasındaki çekim eklerinde (Türkçenin, Ankaralı)
+3. Özel isme gelen çoğul ekinde (Ahmetler, Türkler)" },
+  { topic: "Anlatım Bozuklukları", front: "ÖSYM'nin en sevdiği 4 Anlatım Bozukluğu kalıbı", back: "1. 'Fiyatların pahalı olması' -> Fiyat yüksek olur.
+2. 'Galiba kesinlikle gelecek' -> Anlamca çelişen sözcükler.
+3. 'Herkes onu seviyor, kimse üzmüyordu' -> Nesne eksikliği (onu).
+4. 'Fidan ekmek' -> Fidan dikilir, tohum ekilir." }
+];
+
+// State
+let currentMode = 'quiz';
+let selectedTopic = 'Tümü';
+let lengthFilter = 'all';
+let questionLimit = 30;
+let activeQuestions = [];
+let currentQIndex = 0;
+let userAnswers = {};
+let stats = JSON.parse(localStorage.getItem('tyt_stats_v2') || '{"correct":0,"wrong":0}');
+let mistakes = JSON.parse(localStorage.getItem('tyt_mistakes_v2') || '[]');
+
+let activeCards = [...FLASHCARDS];
+let currentCardIndex = 0;
+let isCardFlipped = false;
+
+function init() {
+  renderTopics();
+  updateStatsUI();
+  rebuildQuizPool();
+  rebuildCardPool();
+}
+
+function saveStorage() {
+  localStorage.setItem('tyt_stats_v2', JSON.stringify(stats));
+  localStorage.setItem('tyt_mistakes_v2', JSON.stringify(mistakes));
+  updateStatsUI();
+}
+
+function updateStatsUI() {
+  document.getElementById('statCorrect').textContent = `✓ ${stats.correct}`;
+  document.getElementById('statWrong').textContent = `✕ ${stats.wrong}`;
+  document.getElementById('mistakeBadge').textContent = mistakes.length;
+  document.getElementById('quizTotalBadge').textContent = QUESTIONS.length;
+  document.getElementById('fcTotalBadge').textContent = FLASHCARDS.length;
+}
+
+function renderTopics() {
+  const bar = document.getElementById('topicBar');
+  bar.innerHTML = TOPICS.map(t => `
+    <button class="topic-chip ${t === selectedTopic ? 'active' : ''}" onclick="selectTopic('${t}')">${t}</button>
+  `).join('');
+}
+
+function selectTopic(topic) {
+  selectedTopic = topic;
+  renderTopics();
+  if (currentMode === 'quiz') rebuildQuizPool();
+  if (currentMode === 'flashcards') rebuildCardPool();
+}
+
+function switchMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  document.getElementById('quizView').style.display = mode === 'quiz' ? 'block' : 'none';
+  document.getElementById('flashcardsView').style.display = mode === 'flashcards' ? 'block' : 'none';
+  document.getElementById('mistakesView').style.display = mode === 'mistakes' ? 'block' : 'none';
+  document.getElementById('topicBar').style.display = mode === 'mistakes' ? 'none' : 'flex';
+
+  if (mode === 'mistakes') renderMistakes();
+}
+
+function setLengthFilter(len) {
+  lengthFilter = len;
+  document.querySelectorAll('[data-len]').forEach(b => b.classList.toggle('active', b.dataset.len === len));
+  rebuildQuizPool();
+}
+
+function setQuestionLimit(cnt) {
+  questionLimit = cnt;
+  document.querySelectorAll('[data-count]').forEach(b => b.classList.toggle('active', Number(b.dataset.count) === cnt));
+  rebuildQuizPool();
+}
+
+function rebuildQuizPool(customList = null) {
+  let pool = customList || QUESTIONS.filter(q => {
+    const topicMatch = selectedTopic === 'Tümü' || q.topic === selectedTopic;
+    const lenMatch = lengthFilter === 'all' || q.len === lengthFilter;
+    return topicMatch && lenMatch;
+  });
+
+  if (pool.length === 0) {
+    pool = QUESTIONS.filter(q => lengthFilter === 'all' || q.len === lengthFilter);
+  }
+  activeQuestions = pool.slice(0, questionLimit);
+  currentQIndex = 0;
+  userAnswers = {};
+  renderQuestion();
+}
+
+function shuffleAndRestartQuiz() {
+  let pool = QUESTIONS.filter(q => {
+    const topicMatch = selectedTopic === 'Tümü' || q.topic === selectedTopic;
+    const lenMatch = lengthFilter === 'all' || q.len === lengthFilter;
+    return topicMatch && lenMatch;
+  });
+  if (pool.length === 0) pool = [...QUESTIONS];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  activeQuestions = pool.slice(0, questionLimit);
+  currentQIndex = 0;
+  userAnswers = {};
+  renderQuestion();
+}
+
+function formatQuestionHTML(text) {
+  return text.replace(/【(.*?)】/g, '<span class="highlight-word">$1</span>');
+}
+
+function renderQuestion() {
+  const q = activeQuestions[currentQIndex];
+  if (!q) return;
+
+  let badgeHTML = '';
+  if (q.len === 'drill') {
+    badgeHTML = '<span class="tag tag-drill">🎯 Bu Nedir? (Kavratıcı)</span>';
+  } else if (q.len === 'short') {
+    badgeHTML = '<span class="tag tag-short">⚡ Kısa & Hızlı</span>';
+  } else {
+    badgeHTML = '<span class="tag tag-long">📄 ÖSYM Paragraf</span>';
+  }
+
+  document.getElementById('qTags').innerHTML = `
+    <span class="tag">${q.topic}</span>
+    ${badgeHTML}
+  `;
+  document.getElementById('qProgress').textContent = `Soru ${currentQIndex + 1} / ${activeQuestions.length}`;
+  document.getElementById('qText').innerHTML = formatQuestionHTML(q.q);
+
+  const answered = userAnswers[q.id] !== undefined;
+  const selectedOpt = userAnswers[q.id];
+  const letters = ['A', 'B', 'C', 'D'];
+
+  document.getElementById('optionsList').innerHTML = q.opts.map((opt, idx) => {
+    let cls = 'option-btn';
+    if (answered) {
+      if (idx === q.ans) cls += ' correct';
+      else if (idx === selectedOpt) cls += ' wrong';
+    }
+    return `
+      <button class="${cls}" ${answered ? 'disabled' : ''} onclick="answerQuestion(${idx})">
+        <span class="opt-letter">${letters[idx]}</span>
+        <span>${opt}</span>
+      </button>
+    `;
+  }).join('');
+
+  const expBox = document.getElementById('explanationBox');
+  if (answered) {
+    document.getElementById('explanationText').textContent = q.exp;
+    expBox.classList.add('show');
+  } else {
+    expBox.classList.remove('show');
+  }
+
+  document.getElementById('prevQBtn').disabled = currentQIndex === 0;
+  document.getElementById('nextQBtn').disabled = currentQIndex === activeQuestions.length - 1;
+}
+
+function answerQuestion(idx) {
+  const q = activeQuestions[currentQIndex];
+  if (userAnswers[q.id] !== undefined) return;
+
+  userAnswers[q.id] = idx;
+  if (idx === q.ans) {
+    stats.correct++;
+    mistakes = mistakes.filter(id => id !== q.id);
+  } else {
+    stats.wrong++;
+    if (!mistakes.includes(q.id)) mistakes.push(q.id);
+  }
+  saveStorage();
+  renderQuestion();
+}
+
+function nextQuestion() {
+  if (currentQIndex < activeQuestions.length - 1) {
+    currentQIndex++;
+    renderQuestion();
+  }
+}
+
+function prevQuestion() {
+  if (currentQIndex > 0) {
+    currentQIndex--;
+    renderQuestion();
+  }
+}
+
+// --- FLASHCARDS ---
+function rebuildCardPool() {
+  activeCards = FLASHCARDS.filter(c => selectedTopic === 'Tümü' || c.topic === selectedTopic);
+  if (activeCards.length === 0) activeCards = [...FLASHCARDS];
+  currentCardIndex = 0;
+  isCardFlipped = false;
+  renderCard();
+}
+
+function renderCard() {
+  const card = activeCards[currentCardIndex];
+  if (!card) return;
+  document.getElementById('fcProgress').textContent = `${currentCardIndex + 1} / ${activeCards.length}`;
+  const label = document.getElementById('fcSideLabel');
+  const body = document.getElementById('fcBody');
+  const hint = document.getElementById('fcHint');
+
+  if (!isCardFlipped) {
+    label.textContent = `SORU / KAVRAM • ${card.topic}`;
+    body.className = 'fc-content';
+    body.textContent = card.front;
+    hint.textContent = 'Cevabı görmek için karta dokun ↻';
+  } else {
+    label.textContent = `KURAL & AÇIKLAMA • ${card.topic}`;
+    body.className = 'fc-content fc-answer';
+    body.textContent = card.back;
+    hint.textContent = 'Soruya dönmek için tekrar dokun ↺';
+  }
+}
+
+function flipCard() {
+  isCardFlipped = !isCardFlipped;
+  renderCard();
+}
+
+function nextCard() {
+  currentCardIndex = (currentCardIndex + 1) % activeCards.length;
+  isCardFlipped = false;
+  renderCard();
+}
+
+function prevCard() {
+  currentCardIndex = (currentCardIndex - 1 + activeCards.length) % activeCards.length;
+  isCardFlipped = false;
+  renderCard();
+}
+
+function shuffleCards() {
+  for (let i = activeCards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [activeCards[i], activeCards[j]] = [activeCards[j], activeCards[i]];
+  }
+  currentCardIndex = 0;
+  isCardFlipped = false;
+  renderCard();
+}
+
+function markCardForReview() {
+  const card = activeCards[currentCardIndex];
+  const relatedQ = QUESTIONS.find(q => q.topic === card.topic && !mistakes.includes(q.id));
+  if (relatedQ) {
+    mistakes.push(relatedQ.id);
+    saveStorage();
+  }
+  nextCard();
+}
+
+// --- MISTAKES ---
+function renderMistakes() {
+  const container = document.getElementById('mistakesList');
+  const mistakeQs = QUESTIONS.filter(q => mistakes.includes(q.id));
+  document.getElementById('practiceMistakesBtn').disabled = mistakeQs.length === 0;
+
+  if (mistakeQs.length === 0) {
+    container.innerHTML = `<div class="empty-state">🎉 Harika! Şu an kayıtlı yanlış sorun bulunmuyor.</div>`;
+    return;
+  }
+
+  container.innerHTML = mistakeQs.map(q => `
+    <div class="mistake-item">
+      <div class="mistake-header">
+        <span class="tag">${q.topic}</span>
+        <button class="seg-btn" onclick="removeMistake(${q.id})">✓ Öğrendim</button>
+      </div>
+      <div style="font-size:0.92rem; margin-bottom:8px;">${formatQuestionHTML(q.q)}</div>
+      <div style="font-size:0.84rem; color:var(--green); margin-bottom:4px;"><strong>Doğru Cevap:</strong> ${q.opts[q.ans]}</div>
+      <div style="font-size:0.82rem; color:var(--muted);">${q.exp}</div>
+    </div>
+  `).join('');
+}
+
+function removeMistake(id) {
+  mistakes = mistakes.filter(m => m !== id);
+  saveStorage();
+  renderMistakes();
+}
+
+function clearMistakes() {
+  mistakes = [];
+  saveStorage();
+  renderMistakes();
+}
+
+function startMistakeQuiz() {
+  const mistakeQs = QUESTIONS.filter(q => mistakes.includes(q.id));
+  if (mistakeQs.length === 0) return;
+  switchMode('quiz');
+  rebuildQuizPool(mistakeQs);
+}
+
+init();
+</script>
+</body>
+</html>
